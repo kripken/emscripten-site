@@ -894,9 +894,9 @@ function, and remaining characters are for parameter types.</p>
 <p>For example, if you add a function that takes an integer and does not return
 anything, the signature is <code class="docutils literal notranslate"><span class="pre">'vi'</span></code>.</p>
 <p>When <code class="docutils literal notranslate"><span class="pre">'j'</span></code> is used there are several ways in which the parameter value will
-be passed to JavaScript. By default, the value will either be passed as a
-single BigInt or a pair of JavaScript numbers (double) depending on whether
-the <code class="docutils literal notranslate"><span class="pre">WASM_BIGINT</span></code> settings is enabled. In addition, if you only require 53
+be passed to JavaScript. By default, the value will be passed as a single
+BigInt (or as a pair of JavaScript numbers (double) when BigInt integration is
+not available, i.e. when building with <code class="docutils literal notranslate"><span class="pre">-sWASM=0</span></code>). In addition, if you only require 53
 bits of precision you can add the <code class="docutils literal notranslate"><span class="pre">__i53abi</span></code> decorator, which will ignore
 the upper bits and the value will be received as a single JavaScript number
 (double).  It cannot be used with <code class="docutils literal notranslate"><span class="pre">addFunction</span></code>.  Here is an example of a
@@ -910,9 +910,9 @@ a 53 bit (double) and returns an integer error code:</p>
 </span><span data-line="3"><span class="nx">_set_file_size</span><span class="o">:</span><span class="w"> </span><span class="kd">function</span><span class="p">(</span><span class="nx">handle</span><span class="p">,</span><span class="w"> </span><span class="nx">size</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nx">error</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
 </span></pre></div>
 </div>
-<p>Using <code class="docutils literal notranslate"><span class="pre">-sWASM_BIGINT</span></code> when linking is an alternative method of handling
-64-bit types in libraries.  <code class="docutils literal notranslate"><span class="pre">`Number()`</span></code> may be needed on the JavaScript
-side to convert it to a usable value.  See <a class="reference external" href="https://emscripten.org/docs/tools_reference/settings_reference.html?highlight=environment#wasm-bigint">settings reference</a>.</p>
+<p>Without the <code class="docutils literal notranslate"><span class="pre">__i53abi</span></code> decorator, 64-bit values are received as BigInt
+(see the <a class="reference internal" href="../../tools_reference/settings_reference.html#wasm-bigint"><span class="std std-ref">WASM_BIGINT setting</span></a>), and <code class="docutils literal notranslate"><span class="pre">`Number()`</span></code> may be
+needed on the JavaScript side to convert it to a usable value.</p>
 </section>
 <section id="access-memory-from-javascript">
 <span id="interacting-with-code-access-memory"></span><h2>Access memory from JavaScript<a class="headerlink" href="#access-memory-from-javascript" title="Link to this heading">¶</a></h2>
