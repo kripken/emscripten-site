@@ -533,93 +533,124 @@ hand is optimized for tiny deployments, just a few hundred bytes on disk.</p>
 <h3>API Differences<a class="headerlink" href="#api-differences" title="Link to this heading">¶</a></h3>
 <p>To further understand the different APIs available between Pthreads and Wasm Workers, refer to the following
 table.</p>
-<table style='border:solid 2px;' cellpadding=10>
-  <tr><td class='cellborder'>Feature</td>
-  <td class='cellborder'>Pthreads</td>
-  <td class='cellborder'>Wasm Workers</td> </tr>
-
-  <tr><td class='cellborder'>Thread termination</td>
-  <td class='cellborder'>Thread calls <pre>pthread_exit(status)</pre>or main thread calls <pre>pthread_kill(code)</pre></td>
-  <td class='cellborder'>Worker cannot terminate itself, parent thread terminates by calling <pre>emscripten_terminate_wasm_worker(worker)</pre></td></tr>
-
-  <tr><td class='cellborder'>Thread stack</td>
-  <td class='cellborder'>Specify in pthread_attr_t structure.</td>
-  <td class='cellborder'>Manage thread stack area explicitly with <pre>emscripten_create_wasm_worker_*_tls()</pre> functions, or
-    <br>automatically allocate stack+TLS area with <pre>emscripten_malloc_wasm_worker()</pre> API.</td></tr>
-
-  <tr><td class='cellborder'>Thread Local Storage (TLS)</td>
-  <td class='cellborder'>Supported transparently.</td>
-  <td class='cellborder'>Supported either explicitly with <pre>emscripten_create_wasm_worker_*_tls()</pre> functions, or
-    <br>automatically via <pre>emscripten_malloc_wasm_worker()</pre> API.</td></tr>
-
-  <tr><td class='cellborder'>Thread ID</td>
-  <td class='cellborder'>Creating a pthread obtains its ID. Call <pre>pthread_self()</pre> to acquire ID of calling thread.</td>
-  <td class='cellborder'>Creating a Worker obtains its ID. Call <pre>emscripten_wasm_worker_self_id()</pre> acquire ID of calling thread.<br>In hybrid mode, <pre>pthread_self()</pre> also works.</td></tr>
-
-  <tr><td class='cellborder'>High resolution timer</td>
-  <td class='cellborder'>``emscripten_get_now()``</td>
-  <td class='cellborder'>``emscripten_performance_now()``</td></tr>
-
-  <tr><td class='cellborder'>Synchronous blocking on main thread</td>
-  <td class='cellborder'>Synchronization primitives internally fall back to busy spin loops.</td>
-  <td class='cellborder'>Explicit spin vs sleep synchronization primitives.</td></tr>
-
-  <tr><td class='cellborder'>Futex API</td>
-  <td class='cellborder'><pre>emscripten_futex_wait</pre><pre>emscripten_futex_wake</pre> in emscripten/threading.h</td>
-  <td class='cellborder'><pre>emscripten_atomic_wait_u32</pre><pre>emscripten_atomic_wait_u64</pre><pre>emscripten_atomic_notify</pre> in emscripten/atomic.h</td></tr>
-
-  <tr><td class='cellborder'>Asynchronous futex wait</td>
-  <td class='cellborder'>N/A</td>
-  <td class='cellborder'><pre>emscripten_atomic_wait_async()</pre><pre>emscripten_*_async_acquire()</pre>However these are a difficult footgun, read <a href='https://github.com/WebAssembly/threads/issues/176'>WebAssembly/threads issue #176</a></td></tr>
-
-  <tr><td class='cellborder'>C/C++ Function Proxying</td>
-  <td class='cellborder'>emscripten/threading.h API for proxying function calls to other threads.</td>
-  <td class='cellborder'>Use emscripten_wasm_worker_post_function_*() API to message functions to other threads. These messages follow event queue semantics rather than proxy queue semantics.</td></tr>
-
-  <tr><td class='cellborder'>Build flags</td>
-  <td class='cellborder'>Compile and link with -pthread</td>
-  <td class='cellborder'>Compile and link with -sWASM_WORKERS</td></tr>
-
-  <tr><td class='cellborder'>Preprocessor directives</td>
-  <td class='cellborder'>__EMSCRIPTEN_SHARED_MEMORY__=1 and __EMSCRIPTEN_PTHREADS__=1 are active</td>
-  <td class='cellborder'>__EMSCRIPTEN_SHARED_MEMORY__=1 and __EMSCRIPTEN_WASM_WORKERS__=1 are active</td></tr>
-
-  <tr><td class='cellborder'>JS library directives</td>
-  <td class='cellborder'>USE_PTHREADS and SHARED_MEMORY are active</td>
-  <td class='cellborder'>USE_PTHREADS, SHARED_MEMORY and WASM_WORKER are active</td></tr>
-
-  <tr><td class='cellborder'>Atomics API</td>
-  <td colspan=2>Supported, use any of <a href="https://gcc.gnu.org/onlinedocs/gcc/_005f_005fatomic-Builtins.html">__atomic_* API</a>, <a href="https://llvm.org/docs/Atomics.html#libcalls-sync">__sync_* API</a> or <a href="https://en.cppreference.com/w/cpp/atomic/atomic">C++11 std::atomic API</a>.</td></tr>
-
-  <tr><td class='cellborder'>Nonrecursive mutex</td>
-  <td class='cellborder'><pre>pthread_mutex_*</pre></td>
-  <td class='cellborder'><pre>emscripten_lock_*</pre></td></tr>
-
-  <tr><td class='cellborder'>Recursive mutex</td>
-  <td class='cellborder'><pre>pthread_mutex_*</pre></td>
-  <td class='cellborder'>Supported in hybrid mode</td></tr>
-
-  <tr><td class='cellborder'>Semaphores</td>
-  <td class='cellborder'>N/A</td>
-  <td class='cellborder'><pre>emscripten_semaphore_*</pre></td></tr>
-
-  <tr><td class='cellborder'>Condition Variables</td>
-  <td class='cellborder'><pre>pthread_cond_*</pre></td>
-  <td class='cellborder'><pre>emscripten_condvar_*</pre></td></tr>
-
-  <tr><td class='cellborder'>Read-Write locks</td>
-  <td class='cellborder'><pre>pthread_rwlock_*</pre></td>
-  <td class='cellborder'>Supported in hybrid mode</td></tr>
-
-  <tr><td class='cellborder'>Spinlocks</td>
-  <td class='cellborder'><pre>pthread_spin_*</pre></td>
-  <td class='cellborder'><pre>emscripten_lock_busyspin*</pre></td></tr>
-
-  <tr><td class='cellborder'>WebGL Offscreen Framebuffer</td>
-  <td class='cellborder'><pre>Supported with -sOFFSCREEN_FRAMEBUFFER</pre></td>
-  <td class='cellborder'><pre>Not supported.</pre></td></tr>
-
-</table></section>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 20.0%" />
+<col style="width: 40.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Feature</p></th>
+<th class="head"><p>Pthreads</p></th>
+<th class="head"><p>Wasm Workers</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Thread termination</p></td>
+<td><p>Thread calls <code class="docutils literal notranslate"><span class="pre">pthread_exit(status)</span></code> or main thread calls
+<code class="docutils literal notranslate"><span class="pre">pthread_kill(code)</span></code></p></td>
+<td><p>Worker cannot terminate itself, parent thread terminates by calling
+<code class="docutils literal notranslate"><span class="pre">emscripten_terminate_wasm_worker(worker)</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Thread stack</p></td>
+<td><p>Specify in <code class="docutils literal notranslate"><span class="pre">pthread_attr_t</span></code> structure.</p></td>
+<td><p>Manage thread stack area explicitly with
+<code class="docutils literal notranslate"><span class="pre">emscripten_create_wasm_worker_*_tls()</span></code> functions, or automatically
+allocate stack+TLS area with <code class="docutils literal notranslate"><span class="pre">emscripten_malloc_wasm_worker()</span></code> API.</p></td>
+</tr>
+<tr class="row-even"><td><p>Thread Local Storage (TLS)</p></td>
+<td><p>Supported transparently.</p></td>
+<td><p>Supported either explicitly with <code class="docutils literal notranslate"><span class="pre">emscripten_create_wasm_worker_*_tls()</span></code>
+functions, or automatically via <code class="docutils literal notranslate"><span class="pre">emscripten_malloc_wasm_worker()</span></code> API.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Thread ID</p></td>
+<td><p>Creating a pthread obtains its ID. Call <code class="docutils literal notranslate"><span class="pre">pthread_self()</span></code> to acquire ID
+of calling thread.</p></td>
+<td><p>Creating a Worker obtains its ID. Call <code class="docutils literal notranslate"><span class="pre">emscripten_wasm_worker_self_id()</span></code>
+to acquire ID of calling thread. In hybrid mode, <code class="docutils literal notranslate"><span class="pre">pthread_self()</span></code> also
+works.</p></td>
+</tr>
+<tr class="row-even"><td><p>High resolution timer</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">emscripten_get_now()</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">emscripten_performance_now()</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Synchronous blocking on main thread</p></td>
+<td><p>Synchronization primitives internally fall back to busy spin loops.</p></td>
+<td><p>Explicit spin vs sleep synchronization primitives.</p></td>
+</tr>
+<tr class="row-even"><td><p>Futex API</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">emscripten_futex_wait</span></code>, <code class="docutils literal notranslate"><span class="pre">emscripten_futex_wake</span></code> in
+<code class="docutils literal notranslate"><span class="pre">emscripten/threading.h</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">emscripten_atomic_wait_u32</span></code>, <code class="docutils literal notranslate"><span class="pre">emscripten_atomic_wait_u64</span></code>,
+<code class="docutils literal notranslate"><span class="pre">emscripten_atomic_notify</span></code> in <code class="docutils literal notranslate"><span class="pre">emscripten/atomic.h</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Asynchronous futex wait</p></td>
+<td><p>N/A</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">emscripten_atomic_wait_async()</span></code>, <code class="docutils literal notranslate"><span class="pre">emscripten_*_async_acquire()</span></code>.
+However these are a difficult footgun, read
+<a class="reference external" href="https://github.com/WebAssembly/threads/issues/176">WebAssembly/threads issue #176</a></p></td>
+</tr>
+<tr class="row-even"><td><p>C/C++ Function Proxying</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">emscripten/threading.h</span></code> API for proxying function calls to other
+threads.</p></td>
+<td><p>Use <code class="docutils literal notranslate"><span class="pre">emscripten_wasm_worker_post_function_*()</span></code> API to message functions
+to other threads. These messages follow event queue semantics rather
+than proxy queue semantics.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Build flags</p></td>
+<td><p>Compile and link with <code class="docutils literal notranslate"><span class="pre">-pthread</span></code></p></td>
+<td><p>Compile and link with <code class="docutils literal notranslate"><span class="pre">-sWASM_WORKERS</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Preprocessor directives</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">__EMSCRIPTEN_SHARED_MEMORY__=1</span></code> and <code class="docutils literal notranslate"><span class="pre">__EMSCRIPTEN_PTHREADS__=1</span></code> are
+active</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">__EMSCRIPTEN_SHARED_MEMORY__=1</span></code> and <code class="docutils literal notranslate"><span class="pre">__EMSCRIPTEN_WASM_WORKERS__=1</span></code>
+are active</p></td>
+</tr>
+<tr class="row-odd"><td><p>JS library directives</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">PTHREADS</span></code> and <code class="docutils literal notranslate"><span class="pre">SHARED_MEMORY</span></code> are active</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">WASM_WORKERS</span></code> and <code class="docutils literal notranslate"><span class="pre">SHARED_MEMORY</span></code> are active</p></td>
+</tr>
+<tr class="row-even"><td><p>Atomics API</p></td>
+<td><p>Supported, use any of
+<a class="reference external" href="https://gcc.gnu.org/onlinedocs/gcc/_005f_005fatomic-Builtins.html">__atomic_* API</a>,
+<a class="reference external" href="https://llvm.org/docs/Atomics.html#libcalls-sync">__sync_* API</a> or
+<a class="reference external" href="https://en.cppreference.com/w/cpp/atomic/atomic">C++11 std::atomic API</a>.</p></td>
+<td><p>Same as Pthreads.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Nonrecursive mutex</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pthread_mutex_*</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">emscripten_lock_*</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Recursive mutex</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pthread_mutex_*</span></code></p></td>
+<td><p>Supported in hybrid mode</p></td>
+</tr>
+<tr class="row-odd"><td><p>Semaphores</p></td>
+<td><p>N/A</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">emscripten_semaphore_*</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Condition Variables</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pthread_cond_*</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">emscripten_condvar_*</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Read-Write locks</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pthread_rwlock_*</span></code></p></td>
+<td><p>Supported in hybrid mode</p></td>
+</tr>
+<tr class="row-even"><td><p>Spinlocks</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pthread_spin_*</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">emscripten_lock_busyspin*</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>WebGL Offscreen Framebuffer</p></td>
+<td><p>Supported with <code class="docutils literal notranslate"><span class="pre">-sOFFSCREEN_FRAMEBUFFER</span></code></p></td>
+<td><p>Not supported.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
 </section>
 <section id="wasm-workers-stack-size-considerations">
 <h2>Wasm Workers stack size considerations<a class="headerlink" href="#wasm-workers-stack-size-considerations" title="Link to this heading">¶</a></h2>
