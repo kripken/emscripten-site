@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en" data-accent-color="violet" data-content_root="../../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>CMake support - Emscripten 7.0.2-git (dev) documentation</title><link rel="shortcut icon" href="../../_static/emscripten.ico"/><link rel="index" title="Index" href="../../genindex.html" /><link rel="search" title="Search" href="../../search.html" /><link rel="next" title="Building to WebAssembly" href="WebAssembly.html" /><link rel="prev" title="Building Projects" href="Building-Projects.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"auto");
+  </script><link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=ad592e98" />
+    <link rel="stylesheet" type="text/css" href="../../_static/shibuya.css?v=9454f7d5" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link media="print" rel="stylesheet" type="text/css" href="../../_static/print.css?v=20ff2c19" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  <meta property="og:type" content="website"/><meta property="og:title" content="CMake support"/>
+    <meta name="twitter:card" content="summary"/>
+  </head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="../../index.html">
+      <img class="light-logo" src="../../_static/emscripten_logo_full.svg" alt="Emscripten" height="28" loading="lazy" />
+      <img class="dark-logo" src="../../_static/emscripten_logo_full.svg" alt="Emscripten" height="28" loading="lazy" />
+      <strong>Emscripten</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"><ul>
+      <li class="link"><a class="js-menu" href="../index.html" id="nav-trigger-1" aria-controls="nav-children-1">
+            <span>Documentation</span>
+            <i class="i-lucide chevron-down"></i>
+          </a>
+        <ul id="nav-children-1" aria-labelledby="nav-trigger-1"><li><a href="../getting_started/downloads.html">Downloads</a></li><li><a href="../getting_started/bug_reports.html">Report Bug</a></li><li><a href="../introducing_emscripten/emscripten_license.html">Licensing</a></li><li><a href="../contributing/contributing.html">Contributing</a></li><li><a href="../introducing_emscripten/release_notes.html">Release Notes</a></li></ul>
+      </li>
+      <li class="link"><a class="js-menu" href="../introducing_emscripten/community.html" id="nav-trigger-2" aria-controls="nav-children-2">
+            <span>Community</span>
+            <i class="i-lucide chevron-down"></i>
+          </a>
+        <ul id="nav-children-2" aria-labelledby="nav-trigger-2"><li><a href="https://groups.google.com/forum/#!forum/emscripten-discuss">Mailing List</a></li><li><a href="https://github.com/emscripten-core/emscripten/wiki">Wiki</a></li></ul>
+      </li></ul></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../../search.html" method="get">
+  <input type="text" name="q" placeholder="Search" />
+  <kbd>/</kbd>
+</form><div class="sy-head-socials">
+  <a href="https://github.com/emscripten-core/emscripten" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a>
+  <a href="https://discord.gg/53u3EKq" aria-label="Discord">
+    <iconify-icon icon="simple-icons:discord"></iconify-icon>
+  </a></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Switch to light color mode"
+data-aria-light="Switch to dark color mode"
+data-aria-dark="Switch to auto color mode">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6"><div class="sidebar-links">
+  <ul>
+    <li><a class="icon-link" href="https://github.com/emscripten-core/emscripten/discussions">
+  <span class="icon">
+    <svg viewBox="0 0 24 24" fill="none">
+      <path fill="var(--accent-9)" fill-rule="evenodd" clip-rule="evenodd" d="M11 5a6 6 0 0 0-4.687 9.746c.215.27.315.62.231.954l-.514 2.058a1 1 0 0 0 1.485 1.1l2.848-1.71c.174-.104.374-.15.576-.148H13a6 6 0 0 0 0-12h-2Z"/>
+      <circle fill="white" cx="12" cy="11" r="1"/>
+      <circle fill="white" cx="9" cy="11" r="1"/>
+      <circle fill="white" cx="15" cy="11" r="1"/>
+    </svg>
+  </span>
+  <span class="text">Discussion</span>
+</a></li>
+  </ul>
+</div>
+        <div class="globaltoc" data-expand-depth="0"><ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../introducing_emscripten/index.html">Introducing Emscripten</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../introducing_emscripten/about_emscripten.html">About Emscripten</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../introducing_emscripten/community.html">Community</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../introducing_emscripten/emscripten_license.html">Open Source License</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../introducing_emscripten/release_notes.html">Release Notes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../introducing_emscripten/Talks-and-Publications.html">Talks and Publications</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/index.html">Getting Started</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/downloads.html">Download and install</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/Tutorial.html">Emscripten Tutorial</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/test-suite.html">Emscripten Test Suite</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/bug_reports.html">Bug Reporting</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../getting_started/FAQ.html">FAQ</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Compiling and Running Projects</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="best_practices.html">Best Practices</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Building-Projects.html">Building Projects</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">CMake support</a></li>
+<li class="toctree-l2"><a class="reference internal" href="WebAssembly.html">Building to WebAssembly</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Modularized-Output.html">Modularized Output</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Dynamic-Linking.html">Dynamic Linking</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Running-html-files-with-emrun.html">Running HTML files with emrun</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Deploying-Pages.html">Deploying Emscripten Compiled Pages</a></li>
+<li class="toctree-l2"><a class="reference internal" href="GitLab.html">Building and Deploying on GitLab</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Contrib-Ports.html">Emscripten Contrib Ports</a></li>
+<li class="toctree-l2"><a class="reference internal" href="CrossOriginStorage.html">Cross-Origin Storage (COS)</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../porting/index.html">Porting</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../porting/guidelines/index.html">Code Portability and Limitations</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../porting/guidelines/portability_guidelines.html">Portability Guidelines</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../porting/guidelines/api_limitations.html">API Limitations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../porting/guidelines/function_pointer_issues.html">Function Pointer Issues</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../porting/guidelines/browser_limitations.html">Specific Browser Limitations</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../porting/emscripten-runtime-environment.html">Emscripten Runtime Environment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../porting/connecting_cpp_and_javascript/index.html">Connecting C++ and JavaScript</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../porting/connecting_cpp_and_javascript/Interacting-with-code.html">Interacting with code</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../porting/connecting_cpp_and_javascript/embind.html">Embind</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../porting/connecting_cpp_and_javascript/WebIDL-Binder.html">WebIDL Binder</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../porting/files/index.html">Files and File Systems</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../porting/files/file_systems_overview.html">File System Overview</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../porting/files/packaging_files.html">Packaging Files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../porting/files/Synchronous-Virtual-XHR-Backed-File-System-Usage.html">Synchronous Virtual XHR Backed File System Usage</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../porting/multimedia_and_graphics/index.html">Multimedia and Graphics</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../porting/multimedia_and_graphics/WebGPU-support.html">Using WebGPU in Emscripten</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../porting/multimedia_and_graphics/EGL-Support-in-Emscripten.html">EGL Support in Emscripten</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../porting/multimedia_and_graphics/OpenGL-support.html">OpenGL support in Emscripten</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../porting/Audio.html">Audio</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../porting/Debugging.html">Debugging</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../porting/pthreads.html">Pthreads support</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../porting/networking.html">Networking</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../porting/simd.html">Using SIMD with WebAssembly</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../porting/exceptions.html">C++ Exceptions Support</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../porting/setjmp-longjmp.html">C setjmp-longjmp Support</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../porting/asyncify.html">Asynchronous Code</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Building-Projects.html">Building Projects</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../api_reference/index.html">API Reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api_reference/emscripten.h.html">emscripten.h</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api_reference/html5.h.html">html5.h</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api_reference/console.h.html">console.h</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api_reference/preamble.js.html">preamble.js</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api_reference/Filesystem-API.html">File System API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api_reference/fetch.html">Fetch API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api_reference/module.html">Module object</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api_reference/val.h.html">val.h</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api_reference/bind.h.html">bind.h (under-construction)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api_reference/trace.h.html">trace.h</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api_reference/fiber.h.html">fiber.h</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api_reference/proxying.h.html">proxying.h</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api_reference/stack.h.html">stack.h</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api_reference/wasm_workers.html">Wasm Workers API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api_reference/wasm_audio_worklets.html">Wasm Audio Worklets API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api_reference/advanced-apis.html">Advanced APIs</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../tools_reference/index.html">Tools Reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../tools_reference/emsdk.html">Emscripten SDK (emsdk)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tools_reference/emcc.html">Emscripten Compiler Frontend (emcc)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tools_reference/emcmdprompt.html">Emscripten Windows Command Prompt (emcmdprompt.bat)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tools_reference/settings_reference.html">Emscripten Compiler Settings</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tools_reference/settings_reference.html#deprecated-settings">Deprecated Settings</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tools_reference/settings_reference.html#legacy-settings">Legacy Settings</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../optimizing/Optimizing-Code.html">Optimizing Code</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../optimizing/Optimizing-WebGL.html">Optimizing WebGL</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../debugging/Sanitizers.html">Debugging with Sanitizers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../building_from_source/index.html">Building Emscripten from Source</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../building_from_source/toolchain_what_is_needed.html">Emscripten Toolchain Requirements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../building_from_source/configuring_emscripten_settings.html">Configuring Emscripten Settings when Manually Building from Source</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../building_from_source/verify_emscripten_environment.html">Verifying the Emscripten Development Environment</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../contributing/index.html">Contributing to Emscripten</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../contributing/contributing.html">Contributing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../contributing/developers_guide.html">Developer’s Guide</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../contributing/AUTHORS.html">AUTHORS</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../optimizing/Profiling-Toolchain.html">Profiling the Toolchain</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../site/about.html">About this site</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../genindex.html">Index</a></li>
+</ul>
+
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
+<li><a class="reference internal" href="#configuring-and-building">Configuring and building</a><ul>
+<li><a class="reference internal" href="#what-emcmake-does">What emcmake does</a></li>
+<li><a class="reference internal" href="#using-the-toolchain-file-without-emcmake">Using the toolchain file without emcmake</a></li>
+<li><a class="reference internal" href="#toolchain-options">Toolchain options</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#writing-cmakelists-txt-files-for-emscripten">Writing CMakeLists.txt files for Emscripten</a><ul>
+<li><a class="reference internal" href="#detecting-emscripten">Detecting Emscripten</a></li>
+<li><a class="reference internal" href="#choosing-the-output-file-type">Choosing the output file type</a></li>
+<li><a class="reference internal" href="#compiler-and-linker-flags">Compiler and linker flags</a></li>
+<li><a class="reference internal" href="#linking-javascript-files">Linking JavaScript files</a></li>
+<li><a class="reference internal" href="#optimization-and-debug-builds">Optimization and debug builds</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#finding-libraries">Finding libraries</a><ul>
+<li><a class="reference internal" href="#emscripten-ports">Emscripten ports</a></li>
+<li><a class="reference internal" href="#configure-checks">Configure checks</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#running-and-testing">Running and testing</a></li>
+<li><a class="reference internal" href="#other-features-and-limitations">Other features and limitations</a></li>
+</ul>
+</div><a class="js-repo-stats repo-stats flex items-center" href="https://github.com/emscripten-core/emscripten"
+  data-type="github" data-user="emscripten-core" data-repo="emscripten">
+  <span class="w-8 flex items-center justify-around shrink-0 text-3xl">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </span>
+  <span class="flex-grow px-2 break-all">
+    
+    
+      <span>emscripten</span>
+    
+    <span class="flex text-sm repo-stats-count">
+      <span class="flex items-center pr-3">
+        <iconify-icon icon="lucide:star"></iconify-icon>
+        <strong class="js-repo-stars ml-1">0</strong>
+      </span>
+      <span class="flex items-center">
+        <iconify-icon icon="lucide:git-fork"></iconify-icon>
+        <strong class="js-repo-forks ml-1">0</strong>
+      </span>
+    </span>
+  </span>
+</a><div class="edit-this-page">
+  <a href="https://github.com/emscripten-core/emscripten/blob/main/site/source/docs/compiling/CMake.rst">Edit this page</a>
+</div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../../index.html"><span itemprop="name">Emscripten</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="index.html"><span itemprop="name">Compiling and Running Projects</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="2" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">CMake support</strong>
+        <meta itemprop="position" content="3" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <article class="yue" role="main">
+          <section id="cmake-support">
+<span id="id1"></span><h1>CMake support<a class="headerlink" href="#cmake-support" title="Link to this heading">¶</a></h1>
+<p>Emscripten ships with a CMake toolchain file that teaches CMake how to
+cross-compile to WebAssembly with <a class="reference internal" href="../tools_reference/emcc.html#emccdoc"><span class="std std-ref">emcc</span></a>. This page describes how
+to configure and build CMake projects with Emscripten, and how to write
+<code class="docutils literal notranslate"><span class="pre">CMakeLists.txt</span></code> files that work well both for native targets and for Emscripten.</p>
+<p>The <a class="reference external" href="https://github.com/emscripten-core/emscripten/tree/main/test/cmake">test/cmake</a>
+directory in the Emscripten repository contains small CMake projects that are
+built as part of the Emscripten test suite. They are useful as working examples
+of the features described on this page.</p>
+<section id="configuring-and-building">
+<h2>Configuring and building<a class="headerlink" href="#configuring-and-building" title="Link to this heading">¶</a></h2>
+<p>Consider a CMake project that you normally build with:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">cmake<span class="w"> </span>-B<span class="w"> </span>build
+</span><span data-line="2">cmake<span class="w"> </span>--build<span class="w"> </span>build
+</span></pre></div>
+</div>
+<p>To build it with Emscripten, run the configure step through <em>emcmake</em>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">emcmake<span class="w"> </span>cmake<span class="w"> </span>-B<span class="w"> </span>build
+</span><span data-line="2">cmake<span class="w"> </span>--build<span class="w"> </span>build
+</span></pre></div>
+</div>
+<p><em>emcmake</em> is only needed for the configure step: it passes the Emscripten
+toolchain file to CMake, and the generated build files then invoke <em>emcc</em>
+directly. The build step can be run either with <code class="docutils literal notranslate"><span class="pre">cmake</span> <span class="pre">--build</span></code>, or directly
+with the build tool of the chosen generator (e.g. <code class="docutils literal notranslate"><span class="pre">make</span></code> or <code class="docutils literal notranslate"><span class="pre">ninja</span></code>).
+<em>emmake</em> is not needed with CMake.</p>
+<p>A separate build directory should be for each target platform: a build directory
+configured for Emscripten can not simultaneously contain a native build, or vice
+versa. For example:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">cmake<span class="w"> </span>-B<span class="w"> </span>build-native<span class="w">        </span><span class="c1"># A native version will be built here</span>
+</span><span data-line="2">emcmake<span class="w"> </span>cmake<span class="w"> </span>-B<span class="w"> </span>build-wasm<span class="w">  </span><span class="c1"># An Emscripten compiled version here</span>
+</span></pre></div>
+</div>
+<p>To see the exact <em>emcc</em> command lines that CMake runs, build with:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">cmake<span class="w"> </span>--build<span class="w"> </span>build<span class="w"> </span>--verbose
+</span></pre></div>
+</div>
+<section id="what-emcmake-does">
+<h3>What emcmake does<a class="headerlink" href="#what-emcmake-does" title="Link to this heading">¶</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">emcmake</span></code> is a small wrapper over CMake for convenience purposes. The command
+<code class="docutils literal notranslate"><span class="pre">emcmake</span> <span class="pre">cmake</span> <span class="pre">[args]</span></code> runs <code class="docutils literal notranslate"><span class="pre">cmake</span> <span class="pre">[args]</span></code> with the following additions:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">-DCMAKE_TOOLCHAIN_FILE=&lt;emscripten&gt;/cmake/Modules/Platform/Emscripten.cmake</span></code>,
+unless a toolchain file was already given on the command line or in the
+<code class="docutils literal notranslate"><span class="pre">CMAKE_TOOLCHAIN_FILE</span></code> environment variable.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">-DCMAKE_CROSSCOMPILING_EMULATOR=&lt;node&gt;</span></code>, the Node.js from the Emscripten
+configuration file, unless an emulator was already given. This lets CMake
+run the compiled programs (see <a class="reference internal" href="#cmake-running-and-testing"><span class="std std-ref">Running and testing</span></a>).</p></li>
+<li><p>On Windows, if no generator was given with <code class="docutils literal notranslate"><span class="pre">-G</span></code>, <code class="docutils literal notranslate"><span class="pre">-G</span> <span class="pre">&quot;MinGW</span> <span class="pre">Makefiles&quot;</span></code>
+is used if <em>mingw32-make</em> is found on the <code class="docutils literal notranslate"><span class="pre">PATH</span></code>, or else <code class="docutils literal notranslate"><span class="pre">-G</span> <span class="pre">Ninja</span></code> if
+<em>ninja</em> is found. If neither is found, <em>emcmake</em> exits with an error. The
+Visual Studio generators can not be used with Emscripten.</p></li>
+</ul>
+</section>
+<section id="using-the-toolchain-file-without-emcmake">
+<h3>Using the toolchain file without emcmake<a class="headerlink" href="#using-the-toolchain-file-without-emcmake" title="Link to this heading">¶</a></h3>
+<p>The toolchain file can also be passed to CMake directly, which is useful e.g.
+in IDEs or in <code class="docutils literal notranslate"><span class="pre">CMakePresets.json</span></code> files:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">cmake<span class="w"> </span>-B<span class="w"> </span>build<span class="w"> </span>-DCMAKE_TOOLCHAIN_FILE<span class="o">=</span>&lt;emscripten&gt;/cmake/Modules/Platform/Emscripten.cmake
+</span></pre></div>
+</div>
+<p>In an emsdk installation, <code class="docutils literal notranslate"><span class="pre">&lt;emscripten&gt;</span></code> is <code class="docutils literal notranslate"><span class="pre">&lt;emsdk&gt;/upstream/emscripten</span></code>.
+For example, a configure preset in <code class="docutils literal notranslate"><span class="pre">CMakePresets.json</span></code>:</p>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="p">{</span>
+</span><span data-line="2"><span class="w">  </span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;wasm&quot;</span><span class="p">,</span>
+</span><span data-line="3"><span class="w">  </span><span class="nt">&quot;binaryDir&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;build-wasm&quot;</span><span class="p">,</span>
+</span><span data-line="4"><span class="w">  </span><span class="nt">&quot;toolchainFile&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;$env{EMSDK}/upstream/emscripten/cmake/Modules/Platform/Emscripten.cmake&quot;</span>
+</span><span data-line="5"><span class="p">}</span>
+</span></pre></div>
+</div>
+<p>Note that unlike with <em>emcmake</em>, <code class="docutils literal notranslate"><span class="pre">CMAKE_CROSSCOMPILING_EMULATOR</span></code> is then not
+passed on the command line. The toolchain file falls back to looking for a
+<code class="docutils literal notranslate"><span class="pre">node</span></code> executable on the <code class="docutils literal notranslate"><span class="pre">PATH</span></code>.</p>
+</section>
+<section id="toolchain-options">
+<h3>Toolchain options<a class="headerlink" href="#toolchain-options" title="Link to this heading">¶</a></h3>
+<p>The following variables can be passed to CMake with <code class="docutils literal notranslate"><span class="pre">-D&lt;VAR&gt;=&lt;value&gt;</span></code> to
+customize the toolchain:</p>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">EMSCRIPTEN_ROOT_PATH</span></code></dt><dd><p>Path to the Emscripten directory. By default this is detected from the
+location of the toolchain file, or the <code class="docutils literal notranslate"><span class="pre">EMSCRIPTEN</span></code> environment variable.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">EMSCRIPTEN_FORCE_COMPILERS</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">ON</span></code> by default, which skips CMake’s compiler detection and tells CMake
+directly what the compiler supports, since the detection is slow with
+Emscripten. Set it to <code class="docutils literal notranslate"><span class="pre">OFF</span></code> to run CMake’s normal compiler detection.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">EMSCRIPTEN_SYSTEM_PROCESSOR</span></code></dt><dd><p>The value of <code class="docutils literal notranslate"><span class="pre">CMAKE_SYSTEM_PROCESSOR</span></code>. Defaults to <code class="docutils literal notranslate"><span class="pre">x86</span></code>, since some
+projects use <code class="docutils literal notranslate"><span class="pre">CMAKE_SYSTEM_PROCESSOR</span></code> to detect the bitness of the target.</p>
+</dd>
+</dl>
+</section>
+</section>
+<section id="writing-cmakelists-txt-files-for-emscripten">
+<h2>Writing CMakeLists.txt files for Emscripten<a class="headerlink" href="#writing-cmakelists-txt-files-for-emscripten" title="Link to this heading">¶</a></h2>
+<section id="detecting-emscripten">
+<h3>Detecting Emscripten<a class="headerlink" href="#detecting-emscripten" title="Link to this heading">¶</a></h3>
+<p>The toolchain file sets the variable <code class="docutils literal notranslate"><span class="pre">EMSCRIPTEN</span></code> (and also <code class="docutils literal notranslate"><span class="pre">UNIX</span></code>), and the
+variable <code class="docutils literal notranslate"><span class="pre">EMSCRIPTEN_VERSION</span></code> to the version of Emscripten. Use these to maintain
+a single <code class="docutils literal notranslate"><span class="pre">CMakeLists.txt</span></code> that builds both natively and with Emscripten:</p>
+<div class="highlight-cmake notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="nb">add_executable</span><span class="p">(</span><span class="s">game</span><span class="w"> </span><span class="s">main.cpp</span><span class="w"> </span><span class="s">renderer.cpp</span><span class="p">)</span>
+</span><span data-line="2">
+</span><span data-line="3"><span class="nb">if</span><span class="w"> </span><span class="p">(</span><span class="s">EMSCRIPTEN</span><span class="p">)</span>
+</span><span data-line="4"><span class="w">  </span><span class="nb">target_sources</span><span class="p">(</span><span class="s">game</span><span class="w"> </span><span class="s">PRIVATE</span><span class="w"> </span><span class="s">platform_web.cpp</span><span class="p">)</span>
+</span><span data-line="5"><span class="w">  </span><span class="nb">target_link_options</span><span class="p">(</span><span class="s">game</span><span class="w"> </span><span class="s">PRIVATE</span><span class="w"> </span><span class="s">-sALLOW_MEMORY_GROWTH</span><span class="p">)</span>
+</span><span data-line="6"><span class="nb">else</span><span class="p">()</span>
+</span><span data-line="7"><span class="w">  </span><span class="nb">target_sources</span><span class="p">(</span><span class="s">game</span><span class="w"> </span><span class="s">PRIVATE</span><span class="w"> </span><span class="s">platform_desktop.cpp</span><span class="p">)</span>
+</span><span data-line="8"><span class="nb">endif</span><span class="p">()</span>
+</span><span data-line="9">
+</span><span data-line="10"><span class="nb">if</span><span class="w"> </span><span class="p">(</span><span class="s">EMSCRIPTEN_VERSION</span><span class="w"> </span><span class="s">VERSION_LESS</span><span class="w"> </span><span class="s">4.0.0</span><span class="p">)</span>
+</span><span data-line="11"><span class="w">  </span><span class="nb">message</span><span class="p">(</span><span class="s">FATAL_ERROR</span><span class="w"> </span><span class="s2">&quot;Emscripten 4.0.0 or newer is required&quot;</span><span class="p">)</span>
+</span><span data-line="12"><span class="nb">endif</span><span class="p">()</span>
+</span></pre></div>
+</div>
+<p>In C/C++ code, use the <code class="docutils literal notranslate"><span class="pre">__EMSCRIPTEN__</span></code> preprocessor define to detect the <code class="docutils literal notranslate"><span class="pre">emcc</span></code>
+compiler.</p>
+</section>
+<section id="choosing-the-output-file-type">
+<h3>Choosing the output file type<a class="headerlink" href="#choosing-the-output-file-type" title="Link to this heading">¶</a></h3>
+<p>By default, an <code class="docutils literal notranslate"><span class="pre">add_executable()</span></code> target is linked to a <code class="docutils literal notranslate"><span class="pre">.js</span></code> file (with a
+<code class="docutils literal notranslate"><span class="pre">.wasm</span></code> file on the side). To generate an HTML page instead, set the executable
+suffix in the <code class="docutils literal notranslate"><span class="pre">CMakeLists.txt</span></code> file:</p>
+<div class="highlight-cmake notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="nb">set</span><span class="p">(</span><span class="s">CMAKE_EXECUTABLE_SUFFIX</span><span class="w"> </span><span class="s2">&quot;.html&quot;</span><span class="p">)</span>
+</span></pre></div>
+</div>
+<p>or for a single target:</p>
+<div class="highlight-cmake notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="nb">set_target_properties</span><span class="p">(</span><span class="s">game</span><span class="w"> </span><span class="s">PROPERTIES</span><span class="w"> </span><span class="s">SUFFIX</span><span class="w"> </span><span class="s2">&quot;.html&quot;</span><span class="p">)</span>
+</span></pre></div>
+</div>
+<p>Other suffixes that <em>emcc</em> recognizes, such as <code class="docutils literal notranslate"><span class="pre">.mjs</span></code>, can be set the same way.
+See the <a class="reference internal" href="../tools_reference/emcc.html#emcc-o-target"><span class="std std-ref">emcc -o</span></a> option for the list of output types.</p>
+<p>Do not add <code class="docutils literal notranslate"><span class="pre">-o</span> <span class="pre">&lt;file&gt;</span></code> to the compiler or linker flags in order to choose the
+output file: CMake passes its own <code class="docutils literal notranslate"><span class="pre">-o</span></code> to every compile and link command, and
+the two will conflict. To place the output files in a specific directory, use
+<code class="docutils literal notranslate"><span class="pre">CMAKE_RUNTIME_OUTPUT_DIRECTORY</span></code> or the <code class="docutils literal notranslate"><span class="pre">RUNTIME_OUTPUT_DIRECTORY</span></code> target
+property.</p>
+<p>Static libraries (<code class="docutils literal notranslate"><span class="pre">add_library(...</span> <span class="pre">STATIC</span> <span class="pre">...)</span></code>) are built as <code class="docutils literal notranslate"><span class="pre">.a</span></code> archives
+that contain Wasm object files. They can be linked into executables as usual.</p>
+</section>
+<section id="compiler-and-linker-flags">
+<h3>Compiler and linker flags<a class="headerlink" href="#compiler-and-linker-flags" title="Link to this heading">¶</a></h3>
+<p>Emscripten-specific flags are given with the normal CMake commands. Some flags
+only affect linking, while others are needed when compiling as well:</p>
+<ul class="simple">
+<li><p>Link-only flags include most <code class="docutils literal notranslate"><span class="pre">-s</span></code> settings, e.g. <code class="docutils literal notranslate"><span class="pre">-sEXPORTED_FUNCTIONS</span></code>,
+<code class="docutils literal notranslate"><span class="pre">-sMODULARIZE</span></code>, <code class="docutils literal notranslate"><span class="pre">-sALLOW_MEMORY_GROWTH</span></code>, and options like
+<code class="docutils literal notranslate"><span class="pre">--preload-file</span></code> and <code class="docutils literal notranslate"><span class="pre">--shell-file</span></code>. Use <code class="docutils literal notranslate"><span class="pre">target_link_options()</span></code> for
+these.</p></li>
+<li><p>Flags that change how code is compiled must be passed both when compiling and
+when linking. These include <code class="docutils literal notranslate"><span class="pre">-pthread</span></code>, <code class="docutils literal notranslate"><span class="pre">-fwasm-exceptions</span></code>, <code class="docutils literal notranslate"><span class="pre">-sMEMORY64</span></code>
+(or <code class="docutils literal notranslate"><span class="pre">-m64</span></code>), and the port options like <code class="docutils literal notranslate"><span class="pre">-sUSE_SDL=2</span></code> or <code class="docutils literal notranslate"><span class="pre">--use-port=</span></code>.
+Use both <code class="docutils literal notranslate"><span class="pre">target_compile_options()</span></code> and <code class="docutils literal notranslate"><span class="pre">target_link_options()</span></code>, or
+<code class="docutils literal notranslate"><span class="pre">add_compile_options()</span></code> and <code class="docutils literal notranslate"><span class="pre">add_link_options()</span></code> to apply them to all
+targets.</p></li>
+</ul>
+<div class="highlight-cmake notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="nb">target_compile_options</span><span class="p">(</span><span class="s">game</span><span class="w"> </span><span class="s">PRIVATE</span><span class="w"> </span><span class="s">-pthread</span><span class="p">)</span>
+</span><span data-line="2"><span class="nb">target_link_options</span><span class="p">(</span><span class="s">game</span><span class="w"> </span><span class="s">PRIVATE</span>
+</span><span data-line="3"><span class="w">  </span><span class="s">-pthread</span>
+</span><span data-line="4"><span class="w">  </span><span class="s">-sPTHREAD_POOL_SIZE=4</span>
+</span><span data-line="5"><span class="w">  </span><span class="s">-sEXPORTED_FUNCTIONS=_main,_on_resize</span>
+</span><span data-line="6"><span class="w">  </span><span class="s2">&quot;SHELL:--preload-file ${CMAKE_SOURCE_DIR}/assets@/assets&quot;</span>
+</span><span data-line="7"><span class="p">)</span>
+</span></pre></div>
+</div>
+<p>Write <code class="docutils literal notranslate"><span class="pre">-s</span></code> settings in the <code class="docutils literal notranslate"><span class="pre">-sNAME=VALUE</span></code> form without a space after <code class="docutils literal notranslate"><span class="pre">-s</span></code>.
+Lists can be given without quotes or brackets, e.g. <code class="docutils literal notranslate"><span class="pre">-sEXPORTED_FUNCTIONS=_main,_foo</span></code>.
+For options that take a separate argument, such as <code class="docutils literal notranslate"><span class="pre">--preload-file</span> <span class="pre">&lt;path&gt;</span></code>, use
+the <code class="docutils literal notranslate"><span class="pre">SHELL:</span></code> prefix to keep the option and its argument together so that the
+flag deduplication performed by CMake will not trip up:</p>
+<div class="highlight-cmake notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="nb">target_link_options</span><span class="p">(</span><span class="s">game</span><span class="w"> </span><span class="s">PRIVATE</span><span class="w"> </span><span class="s2">&quot;SHELL:--pre-js ${CMAKE_SOURCE_DIR}/pre.js&quot;</span><span class="p">)</span>
+</span></pre></div>
+</div>
+</section>
+<section id="linking-javascript-files">
+<h3>Linking JavaScript files<a class="headerlink" href="#linking-javascript-files" title="Link to this heading">¶</a></h3>
+<p>Emscripten’s toolchain file provides an API for linking JavaScript files into
+a target. In addition to passing the corresponding <em>emcc</em> flag, they make the
+target relink when the JavaScript file changes, which does not happen when
+passing the flags manually with <code class="docutils literal notranslate"><span class="pre">target_link_options()</span></code>:</p>
+<div class="highlight-cmake notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="c"># Passes --js-library for each file.</span>
+</span><span data-line="2"><span class="nb">em_link_js_library</span><span class="p">(</span><span class="s">game</span><span class="w"> </span><span class="s">library_game.js</span><span class="p">)</span>
+</span><span data-line="3"><span class="c"># Passes --pre-js for each file.</span>
+</span><span data-line="4"><span class="nb">em_link_pre_js</span><span class="p">(</span><span class="s">game</span><span class="w"> </span><span class="s">pre.js</span><span class="p">)</span>
+</span><span data-line="5"><span class="c"># Passes --post-js for each file.</span>
+</span><span data-line="6"><span class="nb">em_link_post_js</span><span class="p">(</span><span class="s">game</span><span class="w"> </span><span class="s">post.js</span><span class="p">)</span>
+</span></pre></div>
+</div>
+<p>Each function takes the target name, followed by one or more JavaScript files.
+See <a class="reference internal" href="../porting/connecting_cpp_and_javascript/Interacting-with-code.html#interacting-with-code"><span class="std std-ref">Interacting with code</span></a> for what these files can contain.</p>
+</section>
+<section id="optimization-and-debug-builds">
+<h3>Optimization and debug builds<a class="headerlink" href="#optimization-and-debug-builds" title="Link to this heading">¶</a></h3>
+<p>The build type is chosen with <code class="docutils literal notranslate"><span class="pre">CMAKE_BUILD_TYPE</span></code> as usual:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">emcmake<span class="w"> </span>cmake<span class="w"> </span>-B<span class="w"> </span>build<span class="w"> </span>-DCMAKE_BUILD_TYPE<span class="o">=</span>Release
+</span></pre></div>
+</div>
+<p>The flags of the build type are passed both when compiling and when linking. The
+default flags are <code class="docutils literal notranslate"><span class="pre">-O3</span> <span class="pre">-DNDEBUG</span></code> for <code class="docutils literal notranslate"><span class="pre">Release</span></code>, <code class="docutils literal notranslate"><span class="pre">-Os</span> <span class="pre">-DNDEBUG</span></code> for
+<code class="docutils literal notranslate"><span class="pre">MinSizeRel</span></code>, <code class="docutils literal notranslate"><span class="pre">-O2</span> <span class="pre">-g</span> <span class="pre">-DNDEBUG</span></code> for <code class="docutils literal notranslate"><span class="pre">RelWithDebInfo</span></code>, and <code class="docutils literal notranslate"><span class="pre">-g</span></code> for
+<code class="docutils literal notranslate"><span class="pre">Debug</span></code>.</p>
+</section>
+</section>
+<section id="finding-libraries">
+<h2>Finding libraries<a class="headerlink" href="#finding-libraries" title="Link to this heading">¶</a></h2>
+<p>Since Emscripten is a cross-compiler, the libraries and headers of the host
+system can not be used. The toolchain file restricts <code class="docutils literal notranslate"><span class="pre">find_package()</span></code>,
+<code class="docutils literal notranslate"><span class="pre">find_library()</span></code>, <code class="docutils literal notranslate"><span class="pre">find_path()</span></code> and <code class="docutils literal notranslate"><span class="pre">find_file()</span></code> to search only in
+Emscripten’s sysroot (<code class="docutils literal notranslate"><span class="pre">&lt;emscripten</span> <span class="pre">cache&gt;/sysroot</span></code>) and in any paths added to
+<code class="docutils literal notranslate"><span class="pre">CMAKE_FIND_ROOT_PATH</span></code>. <code class="docutils literal notranslate"><span class="pre">find_program()</span></code> still searches the host system, so
+that host tools like <em>git</em> or <em>python</em> can be found. <em>pkg-config</em> is likewise
+pointed to the <code class="docutils literal notranslate"><span class="pre">.pc</span></code> files in the sysroot.</p>
+<section id="emscripten-ports">
+<h3>Emscripten ports<a class="headerlink" href="#emscripten-ports" title="Link to this heading">¶</a></h3>
+<p>Emscripten <a class="reference internal" href="Building-Projects.html#building-projects-ports"><span class="std std-ref">ports</span></a> such as SDL2 and SDL3 can be found
+with <code class="docutils literal notranslate"><span class="pre">find_package()</span></code>, and linking to them adds the needed <code class="docutils literal notranslate"><span class="pre">-sUSE_*</span></code> flag to
+both compiling and linking:</p>
+<div class="highlight-cmake notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="nb">find_package</span><span class="p">(</span><span class="s">SDL2</span><span class="w"> </span><span class="s">REQUIRED</span><span class="p">)</span>
+</span><span data-line="2"><span class="nb">target_link_libraries</span><span class="p">(</span><span class="s">game</span><span class="w"> </span><span class="s">SDL2::SDL2</span><span class="p">)</span>
+</span></pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">find_package()</span></code> also finds the <code class="docutils literal notranslate"><span class="pre">OpenGL</span></code>, <code class="docutils literal notranslate"><span class="pre">OpenAL</span></code> and <code class="docutils literal notranslate"><span class="pre">Threads</span></code>
+packages, and <em>pkg-config</em> finds the <code class="docutils literal notranslate"><span class="pre">.pc</span></code> files for e.g. <code class="docutils literal notranslate"><span class="pre">egl</span></code>,
+<code class="docutils literal notranslate"><span class="pre">glesv2</span></code>, <code class="docutils literal notranslate"><span class="pre">glfw3</span></code> and <code class="docutils literal notranslate"><span class="pre">sdl</span></code>.</p>
+</section>
+<section id="configure-checks">
+<h3>Configure checks<a class="headerlink" href="#configure-checks" title="Link to this heading">¶</a></h3>
+<p>Configure-time checks like <code class="docutils literal notranslate"><span class="pre">check_include_file()</span></code>, <code class="docutils literal notranslate"><span class="pre">check_function_exists()</span></code>
+and <code class="docutils literal notranslate"><span class="pre">check_type_size()</span></code> work, and are performed with <em>emcc</em>. Some values that
+CMake would normally detect, such as type sizes and the byte order
+(little-endian), are set by the toolchain file directly.</p>
+</section>
+</section>
+<section id="running-and-testing">
+<span id="cmake-running-and-testing"></span><h2>Running and testing<a class="headerlink" href="#running-and-testing" title="Link to this heading">¶</a></h2>
+<p>When <code class="docutils literal notranslate"><span class="pre">CMAKE_CROSSCOMPILING_EMULATOR</span></code> is set (as <em>emcmake</em> does), CMake runs
+compiled programs with Node.js. This makes <code class="docutils literal notranslate"><span class="pre">add_test()</span></code> with <em>ctest</em>,
+<code class="docutils literal notranslate"><span class="pre">try_run()</span></code>, and custom commands that run a built target work:</p>
+<div class="highlight-cmake notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="nb">enable_testing</span><span class="p">()</span>
+</span><span data-line="2"><span class="nb">add_test</span><span class="p">(</span><span class="s">NAME</span><span class="w"> </span><span class="s">hello</span><span class="w"> </span><span class="s">COMMAND</span><span class="w"> </span><span class="s">hello</span><span class="p">)</span>
+</span><span data-line="3">
+</span><span data-line="4"><span class="nb">add_custom_command</span><span class="p">(</span><span class="s">TARGET</span><span class="w"> </span><span class="s">hello</span><span class="w"> </span><span class="s">POST_BUILD</span>
+</span><span data-line="5"><span class="w">  </span><span class="s">COMMAND</span><span class="w"> </span><span class="o">${</span><span class="nv">CMAKE_CROSSCOMPILING_EMULATOR</span><span class="o">}</span><span class="w"> </span><span class="o">$&lt;</span><span class="nv">TARGET_FILE:hello</span><span class="o">&gt;</span><span class="p">)</span>
+</span></pre></div>
+</div>
+<p>Note that programs that use browser-only features (e.g. WebGL) can not be run
+this way.</p>
+<p>If a project builds a tool that runs on the host during the build (e.g. a code
+generator), that tool needs a separate native build, since everything in an
+Emscripten build directory is compiled to WebAssembly. One option is to build
+the tool with <code class="docutils literal notranslate"><span class="pre">ExternalProject_Add()</span></code> without the Emscripten toolchain file,
+or to build it beforehand in a separate native build directory.</p>
+</section>
+<section id="other-features-and-limitations">
+<h2>Other features and limitations<a class="headerlink" href="#other-features-and-limitations" title="Link to this heading">¶</a></h2>
+<p>The Emscripten toolchain file adds support for the following CMake features,
+which CMake does not provide for the Emscripten platform on its own:</p>
+<ul class="simple">
+<li><p><strong>Whole archive linking</strong>: With CMake 3.24 and newer, the toolchain file
+defines the <code class="docutils literal notranslate"><span class="pre">WHOLE_ARCHIVE</span></code> link feature, so
+<code class="docutils literal notranslate"><span class="pre">target_link_libraries(app</span> <span class="pre">$&lt;LINK_LIBRARY:WHOLE_ARCHIVE,mylib&gt;)</span></code> links all
+object files from a static library (using <code class="docutils literal notranslate"><span class="pre">-Wl,--whole-archive</span></code>).</p></li>
+<li><p><strong>Shared libraries</strong>: <code class="docutils literal notranslate"><span class="pre">add_library(...</span> <span class="pre">SHARED</span> <span class="pre">...)</span></code> builds side modules for
+<a class="reference internal" href="Dynamic-Linking.html#dynamic-linking"><span class="std std-ref">Dynamic Linking</span></a>. CMake versions 4.2.0 to 4.2.5 and 4.3.0 to 4.3.2 do not
+support shared libraries with Emscripten (see
+<a class="reference external" href="https://gitlab.kitware.com/cmake/cmake/-/work_items/27240">CMake issue 27240</a>);
+with these versions the toolchain file disables shared library support and
+prints a warning.</p></li>
+<li><p><strong>C++ modules</strong>: With CMake 3.30 and newer, the toolchain file points CMake
+to the <code class="docutils literal notranslate"><span class="pre">libc++</span></code> standard library modules in the Emscripten sysroot, so
+<code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">std</span></code> works when <code class="docutils literal notranslate"><span class="pre">CMAKE_CXX_MODULE_STD</span></code> is enabled.</p></li>
+</ul>
+</section>
+</section>
+
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Back to top</span>
+</button><div class="navigation flex print:hidden"><div class="navigation-prev">
+    <a href="Building-Projects.html">
+      <i class="i-lucide chevron-left"></i>
+      <div class="page-info">
+        <span>Previous</span><div class="title">Building Projects</div></div>
+    </a>
+  </div><div class="navigation-next">
+    <a href="WebAssembly.html">
+      <div class="page-info">
+        <span>Next</span>
+        <div class="title">Building to WebAssembly</div>
+      </div>
+      <i class="i-lucide chevron-right"></i>
+    </a>
+  </div></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright"><p>Copyright &copy; 2015, Emscripten Contributors.</p>
+  
+  <p>
+    Made with
+    
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> and
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials">
+<a href="https://github.com/emscripten-core/emscripten" aria-label="GitHub">
+  <iconify-icon icon="simple-icons:github"></iconify-icon>
+</a>
+<a href="https://discord.gg/53u3EKq" aria-label="Discord">
+  <iconify-icon icon="simple-icons:discord"></iconify-icon>
+</a></div>
+    </div>
+  </div>
+</footer>
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=aa9e6f78"></script>
+      <script src="../../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../../_static/design-tabs.js?v=f930bc37"></script>
+      <script src="../../_static/shibuya.js?v=50760d75"></script></body>
+</html>
