@@ -390,10 +390,21 @@ following JavaScript:</p>
 </div>
 <p>The first parameter is the name of the function to be wrapped, the second is
 the return type of the function (or a JavaScript <cite>null</cite> value if there isn’t one), and the third is an array of parameter
-types (which may be omitted if there are no parameters). The types are
-“number” (for a JavaScript number corresponding to a C integer, float, or general
-pointer), “string” (for a JavaScript string that corresponds to a C <code class="docutils literal notranslate"><span class="pre">char*</span></code> that represents a string) or
-“array” (for a JavaScript array or typed array that corresponds to a C array; for typed arrays, it must be a Uint8Array or Int8Array).</p>
+types (which may be omitted if there are no parameters). The types are:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;number&quot;</span></code>: a JavaScript number corresponding to a C integer, float, or
+general pointer.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;string&quot;</span></code>: a JavaScript string that corresponds to a C <code class="docutils literal notranslate"><span class="pre">char*</span></code> that
+represents a string.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;array&quot;</span></code>: a JavaScript array or typed array that corresponds to a C array.
+For typed arrays, it must be a <code class="docutils literal notranslate"><span class="pre">Uint8Array</span></code> or <code class="docutils literal notranslate"><span class="pre">Int8Array</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;boolean&quot;</span></code>: a C <code class="docutils literal notranslate"><span class="pre">bool</span></code>. A return value is converted to a JavaScript
+<code class="docutils literal notranslate"><span class="pre">true</span></code>/<code class="docutils literal notranslate"><span class="pre">false</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;pointer&quot;</span></code>: a C pointer. Unlike <code class="docutils literal notranslate"><span class="pre">&quot;number&quot;</span></code>, this lets pointers be passed
+and returned as JavaScript numbers when building for wasm64 with <code class="docutils literal notranslate"><span class="pre">-m64</span></code>,
+where they are BigInts at the Wasm boundary, and returns pointers as unsigned
+numbers when more than 2GB of memory can be addressed.</p></li>
+</ul>
 <p>You can run this yourself by first opening the generated page
 <strong>function.html</strong> in a web browser (nothing will happen on page
 load because there is no <code class="docutils literal notranslate"><span class="pre">main()</span></code>). Open a JavaScript environment
@@ -836,7 +847,7 @@ a function,</p>
 <p>See the <a class="reference external" href="https://github.com/emscripten-core/emscripten/tree/main/src/lib">lib*.js</a> files for other examples.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<ul class="simple">
+<ul>
 <li><p>Direct dependencies between JavaScript library symbols are detected
 automatically by the compiler. Explicit dependency declarations
 (<code class="docutils literal notranslate"><span class="pre">__deps</span></code>) are only needed for compiled C/C++ functions or indirect
@@ -853,6 +864,33 @@ stripped and no underscore added.</p></li>
 <li><p>A library symbol can use <code class="docutils literal notranslate"><span class="pre">__force:</span> <span class="pre">true</span></code> to be included even when it is
 not referenced, and <code class="docutils literal notranslate"><span class="pre">__export:</span> <span class="pre">true</span></code> to be exported when included. Use
 both decorators to unconditionally include and export a symbol.</p></li>
+<li><p>Other decorators that can be attached to a library symbol <code class="docutils literal notranslate"><span class="pre">foo</span></code> include:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">foo__sig:</span> <span class="pre">'iip'</span></code>: the Wasm function signature of the symbol (see
+<a class="reference internal" href="#interacting-with-code-function-signatures"><span class="std std-ref">Function Signatures</span></a>). Required for some
+features, such as <code class="docutils literal notranslate"><span class="pre">__i53abi</span></code>, <code class="docutils literal notranslate"><span class="pre">__async</span></code> variants and dynamic linking.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">foo__proxy:</span> <span class="pre">'sync'</span></code>: in multithreaded builds, proxy calls of the
+function to the main browser thread. The value can be <code class="docutils literal notranslate"><span class="pre">'sync'</span></code>,
+<code class="docutils literal notranslate"><span class="pre">'async'</span></code> or <code class="docutils literal notranslate"><span class="pre">'none'</span></code> (see <a class="reference internal" href="../pthreads.html"><span class="doc">Pthreads support</span></a>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">foo__async:</span> <span class="pre">'auto'</span></code>: marks the function as asynchronous, i.e. it may
+return a Promise that Asyncify/JSPI will wait on (see
+<a class="reference internal" href="../asyncify.html#marking-async-functions"><span class="std std-ref">Marking JS library functions as async</span></a>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">foo__docs:</span> <span class="pre">'/**</span> <span class="pre">...</span> <span class="pre">*/'</span></code>: a JSDoc comment emitted before the
+symbol, used e.g. by Closure Compiler and for TypeScript definition
+generation with <code class="docutils literal notranslate"><span class="pre">--emit-tsd</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">$foo__internal:</span> <span class="pre">true</span></code>: marks the symbol as an internal helper of the
+system libraries. User libraries that depend on such symbols get a
+warning, since they are not a stable API.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">foo__noleakcheck:</span> <span class="pre">true</span></code>: in ASan/LSan builds, memory allocated while
+the function is running is not reported as leaked.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">$foo__const:</span> <span class="pre">true</span></code>: emit a non-function symbol as a JavaScript
+<code class="docutils literal notranslate"><span class="pre">const</span></code> instead of a <code class="docutils literal notranslate"><span class="pre">var</span></code>. A plain string value is emitted as a
+string literal; prefix it with <code class="docutils literal notranslate"><span class="pre">=</span></code> to emit it as a JavaScript
+expression instead.</p></li>
+</ul>
+<p>See <a class="reference external" href="https://github.com/emscripten-core/emscripten/blob/main/src/utility.mjs">src/utility.mjs</a> for the full list of supported decorators, and
+<a class="reference external" href="https://github.com/emscripten-core/emscripten/blob/main/src/jsifier.mjs">src/jsifier.mjs</a> for how they are processed.</p>
+</li>
 </ul>
 </div>
 </section>
@@ -888,6 +926,7 @@ function, and remaining characters are for parameter types.</p>
 <li><p><code class="docutils literal notranslate"><span class="pre">'f'</span></code>: 32-bit float type</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">'d'</span></code>: 64-bit float type</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">'p'</span></code>: pointer (32-bit, or 64-bit when building for wasm64 with <code class="docutils literal notranslate"><span class="pre">-m64</span></code>)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">'e'</span></code>: externref (an opaque JavaScript value, <code class="docutils literal notranslate"><span class="pre">__externref_t</span></code> in C)</p></li>
 </ul>
 </div></blockquote>
 <p>For example, if you add a function that takes an integer and does not return
