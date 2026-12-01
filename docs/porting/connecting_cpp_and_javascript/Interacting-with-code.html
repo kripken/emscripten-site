@@ -442,17 +442,22 @@ Exporting functions allows you to continue to access them using the
 original name through the global <code class="docutils literal notranslate"><span class="pre">Module</span></code> object.</p></li>
 </ul>
 </li>
-<li><p>The compiler will remove code it does not see is used, to improve code
-size. If you use <code class="docutils literal notranslate"><span class="pre">ccall</span></code> in a place it sees, like code in a <code class="docutils literal notranslate"><span class="pre">--pre-js</span></code>
-or <code class="docutils literal notranslate"><span class="pre">--post-js</span></code>, it will just work. If you use it in a place the compiler
-didn’t see, like another script tag on the HTML or in the JS console like
-we did in this tutorial, then because of optimizations
-and minification you should export ccall from the runtime, using
-<code class="docutils literal notranslate"><span class="pre">EXPORTED_RUNTIME_METHODS</span></code>, for example using
-<code class="docutils literal notranslate"><span class="pre">-sEXPORTED_RUNTIME_METHODS=ccall,cwrap</span></code>,
-and call it on <code class="docutils literal notranslate"><span class="pre">Module</span></code> (which contains
-everything exported, in a safe way that is not influenced by minification
-or optimizations).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ccall</span></code> and <code class="docutils literal notranslate"><span class="pre">cwrap</span></code> are JS library functions, and are not included in
+the output by default. Code in a <code class="docutils literal notranslate"><span class="pre">--pre-js</span></code> or <code class="docutils literal notranslate"><span class="pre">--post-js</span></code> file does
+not automatically pull in library functions that it references, so even
+there you need to include them explicitly:</p>
+<ul>
+<li><p>If you call <code class="docutils literal notranslate"><span class="pre">ccall</span></code> from code outside of the compiled output, like
+another script tag on the HTML page or the JS console as in this
+tutorial, export it from the runtime using <code class="docutils literal notranslate"><span class="pre">EXPORTED_RUNTIME_METHODS</span></code>,
+for example <code class="docutils literal notranslate"><span class="pre">-sEXPORTED_RUNTIME_METHODS=ccall,cwrap</span></code>, and call it on
+<code class="docutils literal notranslate"><span class="pre">Module</span></code> (which contains everything exported, in a safe way that is
+not influenced by minification or optimizations).</p></li>
+<li><p>If you only call <code class="docutils literal notranslate"><span class="pre">ccall</span></code> from a <code class="docutils literal notranslate"><span class="pre">--pre-js</span></code> or <code class="docutils literal notranslate"><span class="pre">--post-js</span></code> file,
+you can instead include it without exporting it, using
+<code class="docutils literal notranslate"><span class="pre">-sDEFAULT_LIBRARY_FUNCS_TO_INCLUDE='$ccall'</span></code>.</p></li>
+</ul>
+</li>
 </ul>
 </div>
 </section>
