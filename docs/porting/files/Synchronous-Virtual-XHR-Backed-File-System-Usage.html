@@ -6,7 +6,7 @@
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=ad592e98" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/shibuya.css?v=9454f7d5" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/shibuya.css?v=2ceb65ce" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=95c83b7e" />
     <link media="print" rel="stylesheet" type="text/css" href="../../../_static/print.css?v=20ff2c19" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -279,7 +279,7 @@ data-aria-dark="Switch to auto color mode">
       <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
   <article class="yue" role="main">
           <section id="synchronous-virtual-xhr-backed-file-system-usage">
-<span id="id1"></span><h1>Synchronous Virtual XHR Backed File System Usage<a class="headerlink" href="#synchronous-virtual-xhr-backed-file-system-usage" title="Link to this heading">¶</a></h1>
+<span id="id1"></span><h1>Synchronous Virtual XHR Backed File System Usage<a class="headerlink" href="#synchronous-virtual-xhr-backed-file-system-usage" title="Link to this heading">#</a></h1>
 <p>Emscripten supports lazy loading of binary data from HTTP servers using <a class="reference internal" href="../../site/glossary.html#term-XHR"><span class="xref std std-term">XHR</span></a>. This functionality can be used to create a backend for synchronous file access from compiled code.</p>
 <p>The backend can improve start up time as the whole file system does not need to be preloaded before compiled code is run. It can also be very efficient if the web server supports <a class="reference external" href="http://en.wikipedia.org/wiki/Byte_serving">byte serving</a> — in this case Emscripten can just read the parts of files that are actually needed.</p>
 <div class="admonition warning">
@@ -291,22 +291,22 @@ data-aria-dark="Switch to auto color mode">
 <p>If byte serving is not supported then Emscripten will have to load the whole file (however big) even if a single byte is read.</p>
 </div>
 <section id="test-code">
-<h2>Test code<a class="headerlink" href="#test-code" title="Link to this heading">¶</a></h2>
-<p>An example of how to implement a synchronous virtual XHR backed file system is provided in the test code at <a class="reference external" href="https://github.com/emscripten-core/emscripten/blob/1.29.12/tests/test_browser.py#L1313">test/test_browser.py</a> (see <code class="docutils literal notranslate"><span class="pre">test_chunked_synchronous_xhr</span></code>). The test case also contains an HTTP server (see <a class="reference external" href="https://github.com/emscripten-core/emscripten/blob/1.29.12/tests/test_browser.py#L14">test_chunked_synchronous_xhr_server</a>) showing CORS headers that might need to be set (if the resources are hosted from the same domain Emscripten runs from, there is no issue).</p>
+<h2>Test code<a class="headerlink" href="#test-code" title="Link to this heading">#</a></h2>
+<p>An example of how to implement a synchronous virtual XHR backed file system is provided in the test code at <a class="reference external" href="https://github.com/emscripten-core/emscripten/blob/main/test/test_browser.py">test/test_browser.py</a> (see <code class="docutils literal notranslate"><span class="pre">test_chunked_synchronous_xhr</span></code>). The test case also uses an HTTP server (see <code class="docutils literal notranslate"><span class="pre">make_test_chunked_synchronous_xhr_server</span></code> in the same file) showing CORS headers that might need to be set (if the resources are hosted from the same domain Emscripten runs from, there is no issue).</p>
 <p>The tests use <a class="reference external" href="https://github.com/emscripten-core/emscripten/blob/main/test/checksummer.c">checksummer.c</a> as the Emscripten-compiled program. This is simply a vanilla C program using synchronous <em>libc</em> file system calls like <code class="docutils literal notranslate"><span class="pre">fopen()</span></code>, <code class="docutils literal notranslate"><span class="pre">fread()</span></code>, <code class="docutils literal notranslate"><span class="pre">fclose()</span></code> etc.</p>
 <p>JavaScript code is added (using <em>emcc</em>’s <a class="reference internal" href="../../tools_reference/emcc.html#emcc-pre-js"><span class="std std-ref">pre-js</span></a> option) to map the file system calls in <strong>checksummer.c</strong> to a file in the virtual file system. This file is <em>created</em> early in Emscripten initialisation using <a class="reference internal" href="../../api_reference/Filesystem-API.html#FS.createLazyFile" title="FS.createLazyFile"><code class="xref js js-func docutils literal notranslate"><span class="pre">FS.createLazyFile()</span></code></a>, but only loaded with content from the server when the file is first accessed by compiled code. The added JavaScript code also sets up communication between the web worker and the main thread.</p>
 </section>
 <section id="instructions">
-<h2>Instructions<a class="headerlink" href="#instructions" title="Link to this heading">¶</a></h2>
+<h2>Instructions<a class="headerlink" href="#instructions" title="Link to this heading">#</a></h2>
 <ol class="arabic">
 <li><p>You will need to add JavaScript to the generated code to map the file accessed by your compiled native code and the server.</p>
 <p>The test code simply creates a file in the virtual file system using <a class="reference internal" href="../../api_reference/Filesystem-API.html#FS.createLazyFile" title="FS.createLazyFile"><code class="xref js js-func docutils literal notranslate"><span class="pre">FS.createLazyFile()</span></code></a> and sets the compiled code to use the same file (<strong>/bigfile</strong>):</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="p">,</span> <span class="sa">r</span><span class="s2">&quot;&quot;&quot;</span>
-</span><span data-line="2"><span class="s2">      Module.arguments = [&quot;/bigfile&quot;];</span>
-</span><span data-line="3"><span class="s2">      Module.preInit = () =&gt; {</span>
-</span><span data-line="4"><span class="s2">        FS.createLazyFile(&#39;/&#39;, &quot;bigfile&quot;, &quot;http://localhost:11111/bogus_file_path&quot;, true, false);</span>
-</span><span data-line="5"><span class="s2">      };</span>
-</span><span data-line="6"><span class="s2">      </span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1">
+</span><span data-line="2">      <span class="n">Module</span><span class="o">.</span><span class="n">arguments</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;/bigfile&quot;</span><span class="p">];</span>
+</span><span data-line="3">      <span class="n">Module</span><span class="o">.</span><span class="n">preInit</span> <span class="o">=</span> <span class="p">()</span> <span class="o">=&gt;</span> <span class="p">{</span>
+</span><span data-line="4">        <span class="n">FS</span><span class="o">.</span><span class="n">createLazyFile</span><span class="p">(</span><span class="s1">&#39;/&#39;</span><span class="p">,</span> <span class="s2">&quot;bigfile&quot;</span><span class="p">,</span> <span class="s2">&quot;http://localhost:11111/bogus_file_path&quot;</span><span class="p">,</span> <span class="n">true</span><span class="p">,</span> <span class="n">false</span><span class="p">);</span>
+</span><span data-line="5">      <span class="p">};</span>
+</span><span data-line="6">      
 </span></pre></div>
 </div>
 <div class="admonition note">
@@ -332,21 +332,39 @@ data-aria-dark="Switch to auto color mode">
 </div>
 </li>
 <li><p>You will need a page that spawns the web worker.</p>
-<p>The <a class="reference external" href="https://github.com/emscripten-core/emscripten/blob/1.29.12/tests/test_browser.py#L1286">test code</a> that does this is shown below:</p>
+<p>The <a class="reference external" href="https://github.com/emscripten-core/emscripten/blob/main/test/test_browser.py">test code</a> that does this is shown below:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1">
-</span><span data-line="2">      <span class="o">&lt;</span><span class="n">html</span><span class="o">&gt;</span>
-</span><span data-line="3">      <span class="o">&lt;</span><span class="n">body</span><span class="o">&gt;</span>
-</span><span data-line="4">        <span class="n">Worker</span> <span class="n">Test</span>
-</span><span data-line="5">        <span class="o">&lt;</span><span class="n">script</span><span class="o">&gt;</span>
-</span><span data-line="6">          <span class="n">var</span> <span class="n">worker</span> <span class="o">=</span> <span class="n">new</span> <span class="n">Worker</span><span class="p">(</span><span class="s1">&#39;worker.js&#39;</span><span class="p">);</span>
-</span><span data-line="7">          <span class="n">worker</span><span class="o">.</span><span class="n">onmessage</span> <span class="o">=</span> <span class="k">async</span> <span class="p">(</span><span class="n">event</span><span class="p">)</span> <span class="o">=&gt;</span> <span class="p">{</span>
-</span><span data-line="8">            <span class="k">await</span> <span class="n">fetch</span><span class="p">(</span><span class="s1">&#39;http://localhost:</span><span class="si">%s</span><span class="s1">/report_result?&#39;</span> <span class="o">+</span> <span class="n">event</span><span class="o">.</span><span class="n">data</span><span class="p">);</span>
-</span><span data-line="9">            <span class="n">window</span><span class="o">.</span><span class="n">close</span><span class="p">();</span>
-</span><span data-line="10">          <span class="p">};</span>
-</span><span data-line="11">        <span class="o">&lt;/</span><span class="n">script</span><span class="o">&gt;</span>
-</span><span data-line="12">      <span class="o">&lt;/</span><span class="n">body</span><span class="o">&gt;</span>
-</span><span data-line="13">      <span class="o">&lt;/</span><span class="n">html</span><span class="o">&gt;</span>
-</span><span data-line="14">    
+</span><span data-line="2">      &lt;!doctype html&gt;
+</span><span data-line="3">      &lt;html&gt;
+</span><span data-line="4">      &lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;title&gt;Chunked XHR&lt;/title&gt;&lt;/head&gt;
+</span><span data-line="5">      &lt;body&gt;
+</span><span data-line="6">        Chunked XHR Web Worker Test
+</span><span data-line="7">        &lt;script&gt;
+</span><span data-line="8">          var worker = new Worker(&quot;%s&quot;);
+</span><span data-line="9">          var buffer = [];
+</span><span data-line="10">          worker.onmessage = async (event) =&gt; {
+</span><span data-line="11">            if (event.data.channel === &quot;stdout&quot;) {
+</span><span data-line="12">              await fetch(&#39;http://localhost:%s/report_result?&#39; + event.data.line);
+</span><span data-line="13">              window.close();
+</span><span data-line="14">            } else {
+</span><span data-line="15">              if (event.data.trace) event.data.trace.split(&quot;\n&quot;).map(function(v) { console.error(v); });
+</span><span data-line="16">              if (event.data.line) {
+</span><span data-line="17">                console.error(event.data.line);
+</span><span data-line="18">              } else {
+</span><span data-line="19">                var v = event.data.char;
+</span><span data-line="20">                if (v == 10) {
+</span><span data-line="21">                  var line = buffer.splice(0);
+</span><span data-line="22">                  console.error(line = line.map(function(charCode){return String.fromCharCode(charCode);}).join(&#39;&#39;));
+</span><span data-line="23">                } else {
+</span><span data-line="24">                  buffer.push(v);
+</span><span data-line="25">                }
+</span><span data-line="26">              }
+</span><span data-line="27">            }
+</span><span data-line="28">          };
+</span><span data-line="29">        &lt;/script&gt;
+</span><span data-line="30">      &lt;/body&gt;
+</span><span data-line="31">      &lt;/html&gt;
+</span><span data-line="32">    
 </span></pre></div>
 </div>
 </li>
@@ -391,19 +409,19 @@ data-aria-dark="Switch to auto color mode">
   </p>
 </div>
       <div class="sy-foot-socials">
-<a href="https://github.com/emscripten-core/emscripten" aria-label="GitHub">
-  <iconify-icon icon="simple-icons:github"></iconify-icon>
-</a>
-<a href="https://discord.gg/53u3EKq" aria-label="Discord">
-  <iconify-icon icon="simple-icons:discord"></iconify-icon>
-</a></div>
+  <a href="https://github.com/emscripten-core/emscripten" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a>
+  <a href="https://discord.gg/53u3EKq" aria-label="Discord">
+    <iconify-icon icon="simple-icons:discord"></iconify-icon>
+  </a></div>
     </div>
   </div>
 </footer>
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
       <script src="../../../_static/documentation_options.js?v=aa9e6f78"></script>
-      <script src="../../../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="../../../_static/design-tabs.js?v=f930bc37"></script>
       <script src="../../../_static/shibuya.js?v=50760d75"></script></body>
