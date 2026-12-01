@@ -79,10 +79,9 @@ functions ``ccall`` and ``cwrap`` (otherwise, it will not include them).
 
 .. note::
 
-   `EXPORTED_FUNCTIONS` affects compilation to JavaScript. If you first compile to an object file,
-   then compile the object to JavaScript, you need that option on the second command. If you do
-   it all together as in the example here (source straight to JavaScript) then this just works,
-   of course.
+   :ref:`EXPORTED_FUNCTIONS` and :ref:`EXPORTED_RUNTIME_METHODS` are link-time
+   settings. That is, they only need to be passed on the command line that
+   outputs the final JavaScript or HTML.
 
 After compiling, you can call this function with :js:func:`cwrap` using the
 following JavaScript::
@@ -366,7 +365,7 @@ The `core JS library`_ files are where you will find Emscripten internals. For
 example, parts of Emscripten's *libc* are implemented there. You can also put
 the JavaScript implementation in your own library file and add it using the
 :ref:`emcc option <emcc-js-library>` ``--js-library``. See `test_jslib`_ in
-**test/test_other.py** for a complete working example, including the syntax you
+`test/test_core.py`_ for a complete working example, including the syntax you
 should use inside the JavaScript library file.
 
 As a simple example, consider the case where you have some C code like this:
@@ -711,6 +710,14 @@ Here ``my_function`` is a C function that receives a single integer parameter
 (or a pointer, they are both just 32-bit integers for us) and returns an
 integer. This could be something like ``int my_function(char *buf)``.
 
+Note that ``_malloc``, ``_free``, ``HEAPU8`` and ``ccall`` are not exported on
+the ``Module`` object by default, so the example above needs to be built with
+them explicitly exported, for example:
+
+.. code-block:: bash
+
+   emcc example.c -sEXPORTED_FUNCTIONS=_my_function,_malloc,_free -sEXPORTED_RUNTIME_METHODS=ccall,HEAPU8
+
 The converse case of exporting allocated memory into JavaScript can be
 tricky when Wasm-based memory is allowed to **grow**, by compiling with
 ``-sALLOW_MEMORY_GROWTH``. Increasing the size of memory changes
@@ -845,7 +852,7 @@ you can give it a try. See `Emnapi documentation`_ for more details.
 
 .. _core JS library: https://github.com/emscripten-core/emscripten/blob/main/src/lib/
 .. _libcore.js: https://github.com/emscripten-core/emscripten/blob/main/src/lib/libcore.js
-.. _test_jslib: https://github.com/emscripten-core/emscripten/blob/4.0.9/test/test_core.py#L6261
+.. _test_jslib: https://github.com/emscripten-core/emscripten/blob/7.0.1/test/test_core.py#L6472
 .. _tools/system_libs.py: https://github.com/emscripten-core/emscripten/blob/main/tools/system_libs.py
 .. _lib\*.js: https://github.com/emscripten-core/emscripten/tree/main/src/lib
 .. _test/interop/test_add_function.cpp: https://github.com/emscripten-core/emscripten/blob/main/test/interop/test_add_function.cpp
