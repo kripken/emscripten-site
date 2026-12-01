@@ -377,10 +377,9 @@ compiled code (everything else might be removed if it is not used), and
 functions <code class="docutils literal notranslate"><span class="pre">ccall</span></code> and <code class="docutils literal notranslate"><span class="pre">cwrap</span></code> (otherwise, it will not include them).</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p><cite>EXPORTED_FUNCTIONS</cite> affects compilation to JavaScript. If you first compile to an object file,
-then compile the object to JavaScript, you need that option on the second command. If you do
-it all together as in the example here (source straight to JavaScript) then this just works,
-of course.</p>
+<p><a class="reference internal" href="../../tools_reference/settings_reference.html#exported-functions"><span class="std std-ref">EXPORTED_FUNCTIONS</span></a> and <a class="reference internal" href="../../tools_reference/settings_reference.html#exported-runtime-methods"><span class="std std-ref">EXPORTED_RUNTIME_METHODS</span></a> are link-time
+settings. That is, they only need to be passed on the command line that
+outputs the final JavaScript or HTML.</p>
 </div>
 <p>After compiling, you can call this function with <a class="reference internal" href="../../api_reference/preamble.js.html#cwrap" title="cwrap"><code class="xref js js-func docutils literal notranslate"><span class="pre">cwrap()</span></code></a> using the
 following JavaScript:</p>
@@ -644,8 +643,8 @@ native symbols will be resolved by looking for them in JavaScript library files.
 <p>The <a class="reference external" href="https://github.com/emscripten-core/emscripten/blob/main/src/lib/">core JS library</a> files are where you will find Emscripten internals. For
 example, parts of Emscripten’s <em>libc</em> are implemented there. You can also put
 the JavaScript implementation in your own library file and add it using the
-<a class="reference internal" href="../../tools_reference/emcc.html#emcc-js-library"><span class="std std-ref">emcc option</span></a> <code class="docutils literal notranslate"><span class="pre">--js-library</span></code>. See <a class="reference external" href="https://github.com/emscripten-core/emscripten/blob/4.0.9/test/test_core.py#L6261">test_jslib</a> in
-<strong>test/test_other.py</strong> for a complete working example, including the syntax you
+<a class="reference internal" href="../../tools_reference/emcc.html#emcc-js-library"><span class="std std-ref">emcc option</span></a> <code class="docutils literal notranslate"><span class="pre">--js-library</span></code>. See <a class="reference external" href="https://github.com/emscripten-core/emscripten/blob/7.0.1/test/test_core.py#L6472">test_jslib</a> in
+<a class="reference external" href="https://github.com/emscripten-core/emscripten/blob/main/test/test_core.py">test/test_core.py</a> for a complete working example, including the syntax you
 should use inside the JavaScript library file.</p>
 <p>As a simple example, consider the case where you have some C code like this:</p>
 <div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="k">extern</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">my_js</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span>
@@ -950,6 +949,12 @@ to process the data, and finally frees the buffer.</p>
 <p>Here <code class="docutils literal notranslate"><span class="pre">my_function</span></code> is a C function that receives a single integer parameter
 (or a pointer, they are both just 32-bit integers for us) and returns an
 integer. This could be something like <code class="docutils literal notranslate"><span class="pre">int</span> <span class="pre">my_function(char</span> <span class="pre">*buf)</span></code>.</p>
+<p>Note that <code class="docutils literal notranslate"><span class="pre">_malloc</span></code>, <code class="docutils literal notranslate"><span class="pre">_free</span></code>, <code class="docutils literal notranslate"><span class="pre">HEAPU8</span></code> and <code class="docutils literal notranslate"><span class="pre">ccall</span></code> are not exported on
+the <code class="docutils literal notranslate"><span class="pre">Module</span></code> object by default, so the example above needs to be built with
+them explicitly exported, for example:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">emcc<span class="w"> </span>example.c<span class="w"> </span>-sEXPORTED_FUNCTIONS<span class="o">=</span>_my_function,_malloc,_free<span class="w"> </span>-sEXPORTED_RUNTIME_METHODS<span class="o">=</span>ccall,HEAPU8
+</span></pre></div>
+</div>
 <p>The converse case of exporting allocated memory into JavaScript can be
 tricky when Wasm-based memory is allowed to <strong>grow</strong>, by compiling with
 <code class="docutils literal notranslate"><span class="pre">-sALLOW_MEMORY_GROWTH</span></code>. Increasing the size of memory changes
