@@ -221,6 +221,7 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#memory-management">Memory management</a><ul>
 <li><a class="reference internal" href="#automatic-memory-management">Automatic memory management</a></li>
 <li><a class="reference internal" href="#cloning-and-reference-counting">Cloning and Reference Counting</a></li>
+<li><a class="reference internal" href="#other-handle-methods">Other handle methods</a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#value-types">Value types</a></li>
@@ -245,9 +246,11 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#automatic-downcasting">Automatic downcasting</a></li>
 </ul>
 </li>
+<li><a class="reference internal" href="#iterable-classes">Iterable classes</a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#overloaded-functions">Overloaded functions</a></li>
+<li><a class="reference internal" href="#asynchronous-functions">Asynchronous functions</a></li>
 <li><a class="reference internal" href="#enums">Enums</a></li>
 <li><a class="reference internal" href="#constants">Constants</a></li>
 <li><a class="reference internal" href="#class-properties">Class Properties</a></li>
@@ -413,12 +416,10 @@ object.</p>
 <p class="admonition-title">Important</p>
 <p>Always access objects through the <a class="reference internal" href="../../api_reference/module.html#module"><span class="std std-ref">Module object</span></a> object, as
 shown above.</p>
-<p>While the objects are also available in the global namespace by default,
-there are cases where they will not be (for example, if you use the
-<a class="reference internal" href="../../site/glossary.html#term-Closure-Compiler"><span class="xref std std-term">closure compiler</span></a> to minify code or wrap compiled code in a
-function to avoid polluting the global namespace). You can of course
-use whatever name you like for the module by assigning it to a new
-variable: <code class="docutils literal notranslate"><span class="pre">var</span> <span class="pre">MyModuleName</span> <span class="pre">=</span> <span class="pre">Module;</span></code>.</p>
+<p><em>Embind</em> does not add the bound symbols to the global namespace, so e.g.
+calling <code class="docutils literal notranslate"><span class="pre">lerp()</span></code> directly instead of <code class="docutils literal notranslate"><span class="pre">Module.lerp()</span></code> will not work.
+You can of course use whatever name you like for the module by assigning
+it to a new variable: <code class="docutils literal notranslate"><span class="pre">var</span> <span class="pre">MyModuleName</span> <span class="pre">=</span> <span class="pre">Module;</span></code>.</p>
 </div>
 </section>
 <section id="binding-libraries">
@@ -522,7 +523,7 @@ to enable the closure compiler.</p>
 </section>
 <section id="memory-management">
 <h2>Memory management<a class="headerlink" href="#memory-management" title="Link to this heading">#</a></h2>
-<p>The <code class="xref js js-func docutils literal notranslate"><span class="pre">delete()</span></code> JavaScript method is provided to manually signal that
+<p>The <code class="docutils literal notranslate"><span class="pre">delete()</span></code> JavaScript method is provided to manually signal that
 a C++ object is no longer needed and can be deleted:</p>
 <div class="highlight-javascript notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kd">var</span><span class="w"> </span><span class="nx">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">Module</span><span class="p">.</span><span class="nx">MyClass</span><span class="p">;</span>
 </span><span data-line="2"><span class="nx">x</span><span class="p">.</span><span class="nx">method</span><span class="p">();</span>
@@ -568,8 +569,13 @@ scope when they’re declared with a <cite>using</cite> keyword:</p>
 </span><span data-line="2"><span class="nx">x</span><span class="p">.</span><span class="nx">method</span><span class="p">();</span>
 </span></pre></div>
 </div>
-<p>At the moment of writing, this proposal is natively supported in
-Chromium-based browsers as well as Babel and TypeScript via transpilation.</p>
+<p>Embind registers <code class="docutils literal notranslate"><span class="pre">delete()</span></code> as the <code class="docutils literal notranslate"><span class="pre">[Symbol.dispose]()</span></code> method of each
+bound class, but only if <code class="docutils literal notranslate"><span class="pre">Symbol.dispose</span></code> is defined by the JavaScript
+runtime. Native support for the <code class="docutils literal notranslate"><span class="pre">using</span></code> keyword varies between JavaScript
+engines; see the <a class="reference external" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/using#browser_compatibility">browser compatibility table</a> on MDN for current status. In
+environments without native support, code can be transpiled with tools such as
+Babel or TypeScript, provided that a <code class="docutils literal notranslate"><span class="pre">Symbol.dispose</span></code> polyfill is loaded
+before the Emscripten module JavaScript is loaded.</p>
 <p>Embind also supports <a class="reference external" href="http://en.wikipedia.org/wiki/Finalizer">finalizers</a>, which were added in ECMAScript 2021 under a
 <a class="reference external" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/FinalizationRegistry">FinalizationRegistry</a> API. Unlike the <cite>using</cite> keyword, finalizers are not
 guaranteed to be called, and even if they are, there are no guarantees about
@@ -592,8 +598,8 @@ amounts of time.</p>
 mechanism in which multiple handles can be produced for the same underlying
 C++ object. Only when all handles have been deleted does the object get
 destroyed.</p>
-<p>The <code class="xref js js-func docutils literal notranslate"><span class="pre">clone()</span></code> JavaScript method returns a new handle. It must
-eventually also be disposed with <code class="xref js js-func docutils literal notranslate"><span class="pre">delete()</span></code>:</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">clone()</span></code> JavaScript method returns a new handle. It must
+eventually also be disposed with <code class="docutils literal notranslate"><span class="pre">delete()</span></code>:</p>
 <div class="highlight-javascript notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="k">async</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">myLongRunningProcess</span><span class="p">(</span><span class="nx">x</span><span class="p">,</span><span class="w"> </span><span class="nx">milliseconds</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 </span><span data-line="2"><span class="w">    </span><span class="c1">// sleep for the specified number of milliseconds</span>
 </span><span data-line="3"><span class="w">    </span><span class="k">await</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nb">Promise</span><span class="p">(</span><span class="nx">resolve</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">setTimeout</span><span class="p">(</span><span class="nx">resolve</span><span class="p">,</span><span class="w"> </span><span class="nx">milliseconds</span><span class="p">));</span>
@@ -608,6 +614,33 @@ eventually also be disposed with <code class="xref js js-func docutils literal n
 </span><span data-line="12">
 </span><span data-line="13"><span class="c1">// (after 3000ms) refCount = 1</span>
 </span><span data-line="14"><span class="c1">// (after 5000ms) refCount = 0 -&gt; object is deleted</span>
+</span></pre></div>
+</div>
+</section>
+<section id="other-handle-methods">
+<h3>Other handle methods<a class="headerlink" href="#other-handle-methods" title="Link to this heading">#</a></h3>
+<p>In addition to <code class="docutils literal notranslate"><span class="pre">delete()</span></code> and <code class="docutils literal notranslate"><span class="pre">clone()</span></code>, every C++ object handle provides
+the following JavaScript methods:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">isDeleted()</span></code> returns <code class="docutils literal notranslate"><span class="pre">true</span></code> if this handle has already been deleted.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">isAliasOf(other)</span></code> returns <code class="docutils literal notranslate"><span class="pre">true</span></code> if <code class="docutils literal notranslate"><span class="pre">other</span></code> is a handle to the same
+underlying C++ object (for example, a handle produced by <code class="docutils literal notranslate"><span class="pre">clone()</span></code>, or a
+handle to the same object through a base class).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">deleteLater()</span></code> schedules the handle to be deleted at a later time, and
+returns the handle. Pending deletions are processed by the
+<code class="docutils literal notranslate"><span class="pre">flushPendingDeletes()</span></code> function. To have the queue flushed automatically,
+register a delay function with <code class="docutils literal notranslate"><span class="pre">setDelayFunction(fn)</span></code>: when the first
+handle is queued, <em>embind</em> calls <code class="docutils literal notranslate"><span class="pre">fn(flushPendingDeletes)</span></code>, and <code class="docutils literal notranslate"><span class="pre">fn</span></code> is
+expected to arrange for its argument to be called later.</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">flushPendingDeletes</span></code> and <code class="docutils literal notranslate"><span class="pre">setDelayFunction</span></code> are not exported on the
+<code class="docutils literal notranslate"><span class="pre">Module</span></code> object by default. Add them to <a class="reference internal" href="../../tools_reference/settings_reference.html#exported-runtime-methods"><span class="std std-ref">EXPORTED_RUNTIME_METHODS</span></a>
+to use them:</p>
+<div class="highlight-javascript notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="c1">// Build with -sEXPORTED_RUNTIME_METHODS=setDelayFunction,flushPendingDeletes</span>
+</span><span data-line="2"><span class="nx">Module</span><span class="p">.</span><span class="nx">setDelayFunction</span><span class="p">((</span><span class="nx">flush</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">setTimeout</span><span class="p">(</span><span class="nx">flush</span><span class="p">,</span><span class="w"> </span><span class="mf">0</span><span class="p">));</span>
+</span><span data-line="3">
+</span><span data-line="4"><span class="kd">var</span><span class="w"> </span><span class="nx">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">Module</span><span class="p">.</span><span class="nx">MyClass</span><span class="p">;</span>
+</span><span data-line="5"><span class="nx">x</span><span class="p">.</span><span class="nx">deleteLater</span><span class="p">();</span><span class="w"> </span><span class="c1">// x will be deleted on the next event loop iteration.</span>
 </span></pre></div>
 </div>
 </section>
@@ -695,8 +728,8 @@ on the return type of the function. The policies work as follows:</p>
 <li><p><em>default (no argument)</em> - For return by value and reference a new object will be allocated using the
 object’s copy constructor. JS then owns the object and is responsible for deleting it. Returning a
 pointer is not allowed by default (use an explicit policy below).</p></li>
-<li><p><code class="xref cpp cpp-type docutils literal notranslate"><span class="pre">return_value_policy::take_ownership</span></code> - Ownership is transferred to JS.</p></li>
-<li><p><code class="xref cpp cpp-type docutils literal notranslate"><span class="pre">return_value_policy::reference</span></code> - Reference an existing object but do not take
+<li><p><code class="docutils literal notranslate"><span class="pre">return_value_policy::take_ownership</span></code> - Ownership is transferred to JS.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">return_value_policy::reference</span></code> - Reference an existing object but do not take
 ownership. Care must be taken to not delete the object while it is still in use in JS.</p></li>
 </ul>
 <p>More details below:</p>
@@ -759,8 +792,8 @@ ownership. Care must be taken to not delete the object while it is still in use 
 <span id="embind-raw-pointers"></span><h3>Raw pointers<a class="headerlink" href="#raw-pointers" title="Link to this heading">#</a></h3>
 <p>Because raw pointers have unclear lifetime semantics, <em>embind</em> requires
 their use to be marked with either <a class="reference internal" href="../../api_reference/bind.h.html#_CPPv418allow_raw_pointers" title="allow_raw_pointers"><code class="xref cpp cpp-type docutils literal notranslate"><span class="pre">allow_raw_pointers</span></code></a> or with a
-<code class="xref cpp cpp-type docutils literal notranslate"><span class="pre">return_value_policy</span></code>. If the function returns a pointer it is
-recommended to use a <code class="xref cpp cpp-type docutils literal notranslate"><span class="pre">return_value_policy</span></code> instead of the general
+<code class="docutils literal notranslate"><span class="pre">return_value_policy</span></code>. If the function returns a pointer it is
+recommended to use a <code class="docutils literal notranslate"><span class="pre">return_value_policy</span></code> instead of the general
 <a class="reference internal" href="../../api_reference/bind.h.html#_CPPv418allow_raw_pointers" title="allow_raw_pointers"><code class="xref cpp cpp-type docutils literal notranslate"><span class="pre">allow_raw_pointers</span></code></a>.</p>
 <p>For example:</p>
 <div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="k">class</span><span class="w"> </span><span class="nc">C</span><span class="w"> </span><span class="p">{};</span>
@@ -805,21 +838,22 @@ For example:</p>
 takes a function pointer argument, and is used for classes that construct
 themselves using a factory function. For example:</p>
 <div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="k">class</span><span class="w"> </span><span class="nc">MyClass</span><span class="w"> </span><span class="p">{</span>
-</span><span data-line="2"><span class="w">  </span><span class="k">virtual</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">someFunction</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
-</span><span data-line="3"><span class="p">};</span>
-</span><span data-line="4"><span class="n">MyClass</span><span class="o">*</span><span class="w"> </span><span class="nf">makeMyClass</span><span class="p">(</span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="kt">float</span><span class="p">);</span><span class="w"> </span><span class="c1">//Factory function.</span>
-</span><span data-line="5">
-</span><span data-line="6"><span class="n">EMSCRIPTEN_BINDINGS</span><span class="p">(</span><span class="n">external_constructors</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-</span><span data-line="7"><span class="w">  </span><span class="n">class_</span><span class="o">&lt;</span><span class="n">MyClass</span><span class="o">&gt;</span><span class="p">(</span><span class="s">&quot;MyClass&quot;</span><span class="p">)</span>
-</span><span data-line="8"><span class="w">    </span><span class="p">.</span><span class="n">constructor</span><span class="p">(</span><span class="o">&amp;</span><span class="n">makeMyClass</span><span class="p">,</span><span class="w"> </span><span class="n">allow_raw_pointers</span><span class="p">())</span>
-</span><span data-line="9"><span class="w">    </span><span class="p">.</span><span class="n">function</span><span class="p">(</span><span class="s">&quot;someFunction&quot;</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">MyClass</span><span class="o">::</span><span class="n">someFunction</span><span class="p">)</span>
-</span><span data-line="10"><span class="w">    </span><span class="p">;</span>
-</span><span data-line="11"><span class="p">}</span>
+</span><span data-line="2"><span class="k">public</span><span class="o">:</span>
+</span><span data-line="3"><span class="w">  </span><span class="k">virtual</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">someFunction</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+</span><span data-line="4"><span class="p">};</span>
+</span><span data-line="5"><span class="n">MyClass</span><span class="o">*</span><span class="w"> </span><span class="nf">makeMyClass</span><span class="p">(</span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="kt">float</span><span class="p">);</span><span class="w"> </span><span class="c1">//Factory function.</span>
+</span><span data-line="6">
+</span><span data-line="7"><span class="n">EMSCRIPTEN_BINDINGS</span><span class="p">(</span><span class="n">external_constructors</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span data-line="8"><span class="w">  </span><span class="n">class_</span><span class="o">&lt;</span><span class="n">MyClass</span><span class="o">&gt;</span><span class="p">(</span><span class="s">&quot;MyClass&quot;</span><span class="p">)</span>
+</span><span data-line="9"><span class="w">    </span><span class="p">.</span><span class="n">constructor</span><span class="p">(</span><span class="o">&amp;</span><span class="n">makeMyClass</span><span class="p">,</span><span class="w"> </span><span class="n">allow_raw_pointers</span><span class="p">())</span>
+</span><span data-line="10"><span class="w">    </span><span class="p">.</span><span class="n">function</span><span class="p">(</span><span class="s">&quot;someFunction&quot;</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">MyClass</span><span class="o">::</span><span class="n">someFunction</span><span class="p">)</span>
+</span><span data-line="11"><span class="w">    </span><span class="p">;</span>
+</span><span data-line="12"><span class="p">}</span>
 </span></pre></div>
 </div>
 <p>The two constructors present <em>exactly the same interface</em> for constructing
 the object in JavaScript. Continuing the example above:</p>
-<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">var</span><span class="w"> </span><span class="n">instance</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">MyClass</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mf">15.5</span><span class="p">);</span>
+<div class="highlight-javascript notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kd">var</span><span class="w"> </span><span class="nx">instance</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">MyClass</span><span class="p">(</span><span class="mf">10</span><span class="p">,</span><span class="w"> </span><span class="mf">15.5</span><span class="p">);</span>
 </span><span data-line="2"><span class="c1">// instance is backed by a raw pointer to a MyClass in the Emscripten heap</span>
 </span></pre></div>
 </div>
@@ -1023,7 +1057,7 @@ an instance of <code class="docutils literal notranslate"><span class="pre">Base
 <h4>Automatic downcasting<a class="headerlink" href="#automatic-downcasting" title="Link to this heading">#</a></h4>
 <p>If a C++ class is polymorphic (that is, it has a virtual method), then
 <em>embind</em> supports automatic downcasting of function return values.</p>
-<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="k">class</span><span class="w"> </span><span class="nc">Base</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">virtual</span><span class="w"> </span><span class="o">~</span><span class="n">Base</span><span class="p">()</span><span class="w"> </span><span class="p">{}</span><span class="w"> </span><span class="p">};</span><span class="w"> </span><span class="c1">// the virtual makes Base and Derived polymorphic</span>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="k">class</span><span class="w"> </span><span class="nc">Base</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">public</span><span class="o">:</span><span class="w"> </span><span class="k">virtual</span><span class="w"> </span><span class="o">~</span><span class="n">Base</span><span class="p">()</span><span class="w"> </span><span class="p">{}</span><span class="w"> </span><span class="p">};</span><span class="w"> </span><span class="c1">// the virtual makes Base and Derived polymorphic</span>
 </span><span data-line="2"><span class="k">class</span><span class="w"> </span><span class="nc">Derived</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="n">Base</span><span class="w"> </span><span class="p">{};</span>
 </span><span data-line="3"><span class="n">Base</span><span class="o">*</span><span class="w"> </span><span class="nf">getDerivedInstance</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
 </span><span data-line="4"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Derived</span><span class="p">;</span>
@@ -1049,12 +1083,46 @@ downcasting to work.</p>
 </div>
 </section>
 </section>
+<section id="iterable-classes">
+<h3>Iterable classes<a class="headerlink" href="#iterable-classes" title="Link to this heading">#</a></h3>
+<p>Bound classes that provide a size method and an element accessor method
+can be made iterable in JavaScript with <a class="reference internal" href="../../api_reference/bind.h.html#_CPPv4NK6class_8iterableEv" title="class_::iterable"><code class="xref cpp cpp-func docutils literal notranslate"><span class="pre">class_::iterable()</span></code></a>. The
+template argument is the element type, and the arguments name the two bound
+methods to use. This adds a <code class="docutils literal notranslate"><span class="pre">[Symbol.iterator]</span></code> method to the JavaScript
+prototype, so instances can be used with <code class="docutils literal notranslate"><span class="pre">for...of</span></code>, <code class="docutils literal notranslate"><span class="pre">Array.from()</span></code> and
+the spread syntax:</p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="k">class</span><span class="w"> </span><span class="nc">IntList</span><span class="w"> </span><span class="p">{</span>
+</span><span data-line="2"><span class="k">public</span><span class="o">:</span>
+</span><span data-line="3"><span class="w">  </span><span class="kt">size_t</span><span class="w"> </span><span class="n">size</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="p">;</span>
+</span><span data-line="4"><span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="nf">at</span><span class="p">(</span><span class="kt">size_t</span><span class="w"> </span><span class="n">index</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="p">;</span>
+</span><span data-line="5"><span class="p">};</span>
+</span><span data-line="6">
+</span><span data-line="7"><span class="n">EMSCRIPTEN_BINDINGS</span><span class="p">(</span><span class="n">iterable_example</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span data-line="8"><span class="w">  </span><span class="n">class_</span><span class="o">&lt;</span><span class="n">IntList</span><span class="o">&gt;</span><span class="p">(</span><span class="s">&quot;IntList&quot;</span><span class="p">)</span>
+</span><span data-line="9"><span class="w">    </span><span class="p">.</span><span class="n">constructor</span><span class="o">&lt;&gt;</span><span class="p">()</span>
+</span><span data-line="10"><span class="w">    </span><span class="p">.</span><span class="n">function</span><span class="p">(</span><span class="s">&quot;size&quot;</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">IntList</span><span class="o">::</span><span class="n">size</span><span class="p">)</span>
+</span><span data-line="11"><span class="w">    </span><span class="p">.</span><span class="n">function</span><span class="p">(</span><span class="s">&quot;at&quot;</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">IntList</span><span class="o">::</span><span class="n">at</span><span class="p">)</span>
+</span><span data-line="12"><span class="w">    </span><span class="p">.</span><span class="n">iterable</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">(</span><span class="s">&quot;size&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;at&quot;</span><span class="p">);</span>
+</span><span data-line="13"><span class="p">}</span>
+</span></pre></div>
+</div>
+<div class="highlight-javascript notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kd">var</span><span class="w"> </span><span class="nx">list</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">Module</span><span class="p">.</span><span class="nx">IntList</span><span class="p">;</span>
+</span><span data-line="2"><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kd">var</span><span class="w"> </span><span class="nx">value</span><span class="w"> </span><span class="k">of</span><span class="w"> </span><span class="nx">list</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span data-line="3"><span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">value</span><span class="p">);</span>
+</span><span data-line="4"><span class="p">}</span>
+</span><span data-line="5"><span class="kd">var</span><span class="w"> </span><span class="nx">array</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Array</span><span class="p">.</span><span class="kr">from</span><span class="p">(</span><span class="nx">list</span><span class="p">);</span>
+</span><span data-line="6"><span class="nx">list</span><span class="p">.</span><span class="ow">delete</span><span class="p">();</span>
+</span></pre></div>
+</div>
+<p>Vectors registered with <a class="reference internal" href="../../api_reference/bind.h.html#_CPPv415register_vectorPKc" title="register_vector"><code class="xref cpp cpp-func docutils literal notranslate"><span class="pre">register_vector()</span></code></a> are iterable in the same
+way.</p>
+</section>
 </section>
 <section id="overloaded-functions">
 <h2>Overloaded functions<a class="headerlink" href="#overloaded-functions" title="Link to this heading">#</a></h2>
 <p>Constructors and functions can be overloaded on the number of arguments,
 but <em>embind</em> does not support overloading based on type. When specifying
-an overload, use the <a class="reference internal" href="../../api_reference/bind.h.html#_CPPv415select_overloadNSt11add_pointerI9SignatureE4typeE" title="select_overload"><code class="xref cpp cpp-func docutils literal notranslate"><span class="pre">select_overload()</span></code></a> helper function to select
+an overload, use the <a class="reference internal" href="../../api_reference/bind.h.html#_CPPv415select_overloadP9Signature" title="select_overload"><code class="xref cpp cpp-func docutils literal notranslate"><span class="pre">select_overload()</span></code></a> helper function to select
 the appropriate signature.</p>
 <div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="k">struct</span><span class="w"> </span><span class="nc">HasOverloadedMethods</span><span class="w"> </span><span class="p">{</span>
 </span><span data-line="2"><span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">foo</span><span class="p">();</span>
@@ -1071,6 +1139,21 @@ the appropriate signature.</p>
 </span><span data-line="13"><span class="p">}</span>
 </span></pre></div>
 </div>
+</section>
+<section id="asynchronous-functions">
+<h2>Asynchronous functions<a class="headerlink" href="#asynchronous-functions" title="Link to this heading">#</a></h2>
+<p>When building with <a class="reference internal" href="../asyncify.html#asyncify-section"><span class="std std-ref">JSPI</span></a>, a bound function or method
+that may suspend (for example by calling <code class="docutils literal notranslate"><span class="pre">emscripten_sleep()</span></code> or
+<code class="docutils literal notranslate"><span class="pre">val::await()</span></code>) must be marked with the <code class="docutils literal notranslate"><span class="pre">emscripten::async()</span></code> policy. The
+function then returns a <code class="docutils literal notranslate"><span class="pre">Promise</span></code> to JavaScript:</p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">EMSCRIPTEN_BINDINGS</span><span class="p">(</span><span class="n">async_example</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span data-line="2"><span class="w">  </span><span class="n">function</span><span class="p">(</span><span class="s">&quot;delayAndReturn&quot;</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">delayAndReturn</span><span class="p">,</span><span class="w"> </span><span class="n">emscripten</span><span class="o">::</span><span class="n">async</span><span class="p">());</span>
+</span><span data-line="3"><span class="p">}</span>
+</span></pre></div>
+</div>
+<p>The <code class="docutils literal notranslate"><span class="pre">async()</span></code> policy is only supported with JSPI. With <code class="docutils literal notranslate"><span class="pre">-sASYNCIFY</span></code>, do
+not use it: a bound function instead returns a <code class="docutils literal notranslate"><span class="pre">Promise</span></code> only if it actually
+suspended. See <a class="reference internal" href="../asyncify.html#asyncify-embind"><span class="std std-ref">Usage with Embind</span></a> for details.</p>
 </section>
 <section id="enums">
 <span id="embind-enums"></span><h2>Enums<a class="headerlink" href="#enums" title="Link to this heading">#</a></h2>
@@ -1187,7 +1270,7 @@ arguments to functions expecting the enum type.</p>
 <p><code class="docutils literal notranslate"><span class="pre">SOME_CONSTANT</span></code> can have any type known to <em>embind</em>.</p>
 </section>
 <section id="class-properties">
-<span id="embind-memory-view"></span><h2>Class Properties<a class="headerlink" href="#class-properties" title="Link to this heading">#</a></h2>
+<h2>Class Properties<a class="headerlink" href="#class-properties" title="Link to this heading">#</a></h2>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
 <p>By default (when no <a class="reference internal" href="#embind-object-ownership"><span class="std std-ref">return value policy</span></a> is specified) <code class="docutils literal notranslate"><span class="pre">property()</span></code> bindings to objects
@@ -1257,7 +1340,7 @@ original object.</p>
 </div>
 </section>
 <section id="memory-views">
-<h2>Memory views<a class="headerlink" href="#memory-views" title="Link to this heading">#</a></h2>
+<span id="embind-memory-view"></span><h2>Memory views<a class="headerlink" href="#memory-views" title="Link to this heading">#</a></h2>
 <p>In some cases it is valuable to expose raw binary data directly to
 JavaScript code as a typed array, allowing it to be used without copying.
 This is useful for instance for uploading large WebGL textures directly
@@ -1435,7 +1518,13 @@ properties (again using <code class="docutils literal notranslate"><span class="
 <td><p>ArrayBuffer, Uint8Array, Uint8ClampedArray, Int8Array, or String</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">std::wstring</span></code></p></td>
+<td><p>String (UTF-32 code units, as <code class="docutils literal notranslate"><span class="pre">wchar_t</span></code> is 4 bytes)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">std::u16string</span></code></p></td>
 <td><p>String (UTF-16 code units)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">std::u32string</span></code></p></td>
+<td><p>String (UTF-32 code units)</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">emscripten::val</span></code></p></td>
 <td><p>anything</p></td>
@@ -1444,11 +1533,12 @@ properties (again using <code class="docutils literal notranslate"><span class="
 </table>
 </div>
 <p>*BigInt when building for wasm64 (<code class="docutils literal notranslate"><span class="pre">-m64</span></code>), Number otherwise.</p>
-<p>**Requires BigInt support, which is enabled by default (it is not available
-with <code class="docutils literal notranslate"><span class="pre">-sWASM=0</span></code>).</p>
+<p>**Requires BigInt support, which is enabled by default. It is not available
+when building with Wasm2JS, i.e. with <code class="docutils literal notranslate"><span class="pre">-sWASM=0</span></code> or <code class="docutils literal notranslate"><span class="pre">-sWASM=2</span></code> (the latter
+disables BigInt support for the whole build, including the Wasm output).</p>
 <p>For convenience, <em>embind</em> provides factory functions to register
 <code class="docutils literal notranslate"><span class="pre">std::vector&lt;T,</span> <span class="pre">class</span> <span class="pre">Allocator=std::allocator&lt;T&gt;&gt;</span></code> (<a class="reference internal" href="../../api_reference/bind.h.html#_CPPv415register_vectorPKc" title="register_vector"><code class="xref cpp cpp-func docutils literal notranslate"><span class="pre">register_vector()</span></code></a>), <code class="docutils literal notranslate"><span class="pre">std::map&lt;K,</span> <span class="pre">V,</span> <span class="pre">class</span> <span class="pre">Compare=std::less&lt;K&gt;,</span> <span class="pre">class</span> <span class="pre">Allocator=std::allocator&lt;std::pair&lt;const</span> <span class="pre">K,</span> <span class="pre">V&gt;&gt;&gt;</span></code>
-(<a class="reference internal" href="../../api_reference/bind.h.html#_CPPv412register_mapPKc" title="register_map"><code class="xref cpp cpp-func docutils literal notranslate"><span class="pre">register_map()</span></code></a>), and <code class="docutils literal notranslate"><span class="pre">std::optional&lt;T&gt;</span></code> (<code class="xref cpp cpp-func docutils literal notranslate"><span class="pre">register_optional()</span></code>) types:</p>
+(<a class="reference internal" href="../../api_reference/bind.h.html#_CPPv412register_mapPKc" title="register_map"><code class="xref cpp cpp-func docutils literal notranslate"><span class="pre">register_map()</span></code></a>), and <code class="docutils literal notranslate"><span class="pre">std::optional&lt;T&gt;</span></code> (<code class="docutils literal notranslate"><span class="pre">register_optional</span></code>) types:</p>
 <div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">EMSCRIPTEN_BINDINGS</span><span class="p">(</span><span class="n">stl_wrappers</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 </span><span data-line="2"><span class="w">    </span><span class="n">register_vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">(</span><span class="s">&quot;VectorInt&quot;</span><span class="p">);</span>
 </span><span data-line="3"><span class="w">    </span><span class="n">register_map</span><span class="o">&lt;</span><span class="kt">int</span><span class="p">,</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">(</span><span class="s">&quot;MapIntInt&quot;</span><span class="p">);</span>
@@ -1542,6 +1632,33 @@ with <code class="docutils literal notranslate"><span class="pre">-sWASM=0</span
 </span><span data-line="47"><span class="p">}</span>
 </span></pre></div>
 </div>
+<p>When passing a <code class="docutils literal notranslate"><span class="pre">std::optional&lt;T&gt;</span></code> from JavaScript to C++, <code class="docutils literal notranslate"><span class="pre">undefined</span></code>
+maps to <code class="docutils literal notranslate"><span class="pre">std::nullopt</span></code>. Trailing <code class="docutils literal notranslate"><span class="pre">std::optional</span></code> parameters of a bound
+function may be omitted entirely when calling it from JavaScript, and
+<code class="docutils literal notranslate"><span class="pre">std::optional</span></code> fields of a <a class="reference internal" href="../../api_reference/bind.h.html#_CPPv412value_object" title="value_object"><code class="xref cpp cpp-class docutils literal notranslate"><span class="pre">value_object</span></code></a> may be left out of the
+JavaScript object:</p>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kt">void</span><span class="w"> </span><span class="nf">setName</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">first</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">optional</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&gt;</span><span class="w"> </span><span class="n">last</span><span class="p">);</span>
+</span><span data-line="2">
+</span><span data-line="3"><span class="k">struct</span><span class="w"> </span><span class="nc">Options</span><span class="w"> </span><span class="p">{</span>
+</span><span data-line="4"><span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">width</span><span class="p">;</span>
+</span><span data-line="5"><span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">optional</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="n">height</span><span class="p">;</span>
+</span><span data-line="6"><span class="p">};</span>
+</span><span data-line="7">
+</span><span data-line="8"><span class="n">EMSCRIPTEN_BINDINGS</span><span class="p">(</span><span class="n">optional_args</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span data-line="9"><span class="w">  </span><span class="n">register_optional</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&gt;</span><span class="p">();</span>
+</span><span data-line="10"><span class="w">  </span><span class="n">register_optional</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">();</span>
+</span><span data-line="11"><span class="w">  </span><span class="n">function</span><span class="p">(</span><span class="s">&quot;setName&quot;</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">setName</span><span class="p">);</span>
+</span><span data-line="12"><span class="w">  </span><span class="n">value_object</span><span class="o">&lt;</span><span class="n">Options</span><span class="o">&gt;</span><span class="p">(</span><span class="s">&quot;Options&quot;</span><span class="p">)</span>
+</span><span data-line="13"><span class="w">    </span><span class="p">.</span><span class="n">field</span><span class="p">(</span><span class="s">&quot;width&quot;</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">Options</span><span class="o">::</span><span class="n">width</span><span class="p">)</span>
+</span><span data-line="14"><span class="w">    </span><span class="p">.</span><span class="n">field</span><span class="p">(</span><span class="s">&quot;height&quot;</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">Options</span><span class="o">::</span><span class="n">height</span><span class="p">);</span>
+</span><span data-line="15"><span class="p">}</span>
+</span></pre></div>
+</div>
+<div class="highlight-javascript notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="nx">Module</span><span class="p">.</span><span class="nx">setName</span><span class="p">(</span><span class="s2">&quot;Alice&quot;</span><span class="p">);</span><span class="w">          </span><span class="c1">// last == std::nullopt</span>
+</span><span data-line="2"><span class="nx">Module</span><span class="p">.</span><span class="nx">setName</span><span class="p">(</span><span class="s2">&quot;Alice&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;Smith&quot;</span><span class="p">);</span>
+</span><span data-line="3"><span class="nx">Module</span><span class="p">.</span><span class="nx">applyOptions</span><span class="p">({</span><span class="w"> </span><span class="nx">width</span><span class="o">:</span><span class="w"> </span><span class="mf">100</span><span class="w"> </span><span class="p">});</span><span class="w"> </span><span class="c1">// height == std::nullopt</span>
+</span></pre></div>
+</div>
 </section>
 <section id="typescript-definitions">
 <h2>TypeScript Definitions<a class="headerlink" href="#typescript-definitions" title="Link to this heading">#</a></h2>
@@ -1549,7 +1666,7 @@ with <code class="docutils literal notranslate"><span class="pre">-sWASM=0</span
 <h3>Generating<a class="headerlink" href="#generating" title="Link to this heading">#</a></h3>
 <p>Embind supports generating TypeScript definition files from <a class="reference internal" href="../../api_reference/bind.h.html#_CPPv419EMSCRIPTEN_BINDINGS4name" title="EMSCRIPTEN_BINDINGS"><code class="xref cpp cpp-func docutils literal notranslate"><span class="pre">EMSCRIPTEN_BINDINGS()</span></code></a>
 blocks. To generate <strong>.d.ts</strong> files invoke <em>emcc</em> with the
-<a class="reference internal" href="../../tools_reference/emcc.html#emcc-emit-tsd"><span class="std std-ref">embind-emit-tsd</span></a> option:</p>
+<a class="reference internal" href="../../tools_reference/emcc.html#emcc-emit-tsd"><span class="std std-ref">–emit-tsd</span></a> option:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">emcc</span> <span class="o">-</span><span class="n">lembind</span> <span class="n">quick_example</span><span class="o">.</span><span class="n">cpp</span> <span class="o">--</span><span class="n">emit</span><span class="o">-</span><span class="n">tsd</span> <span class="n">interface</span><span class="o">.</span><span class="n">d</span><span class="o">.</span><span class="n">ts</span>
 </span></pre></div>
 </div>
@@ -1564,8 +1681,8 @@ ones are.  Examples of input and output can be seen in <a class="reference exter
 <p><code class="xref cpp cpp-class docutils literal notranslate"><span class="pre">emscripten::val</span></code> types are mapped to TypeScript’s <cite>any</cite> type by default,
 which does not provide much useful information for API’s that consume or
 produce <cite>val</cite> types. To give better type information, custom <cite>val</cite> types can be
-registered using <code class="xref cpp cpp-func docutils literal notranslate"><span class="pre">EMSCRIPTEN_DECLARE_VAL_TYPE()</span></code> in combination with
-<code class="xref cpp cpp-class docutils literal notranslate"><span class="pre">emscripten::register_type</span></code>. An example below:</p>
+registered using <code class="docutils literal notranslate"><span class="pre">EMSCRIPTEN_DECLARE_VAL_TYPE</span></code> in combination with
+<code class="docutils literal notranslate"><span class="pre">emscripten::register_type</span></code>. An example below:</p>
 <p>Two registration forms are supported:</p>
 <ul class="simple">
 <li><dl class="simple">
