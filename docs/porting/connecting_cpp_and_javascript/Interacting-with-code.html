@@ -533,7 +533,7 @@ to prefix function calls with <code class="docutils literal notranslate"><span c
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>The conversion to a pointer allocates memory, which needs to be
-freed up via a call to <code class="docutils literal notranslate"><span class="pre">free(ptr)</span></code> afterwards (<code class="docutils literal notranslate"><span class="pre">_free</span></code> in JavaScript side) -</p>
+freed up via a call to <code class="docutils literal notranslate"><span class="pre">free(ptr)</span></code> afterwards (<code class="docutils literal notranslate"><span class="pre">_free</span></code> in JavaScript side).</p>
 </div>
 </li>
 <li><p><code class="docutils literal notranslate"><span class="pre">char</span> <span class="pre">*</span></code> received from C/C++ can be converted to a JavaScript string using <a class="reference internal" href="../../api_reference/preamble.js.html#UTF8ToString" title="UTF8ToString"><code class="xref js js-func docutils literal notranslate"><span class="pre">UTF8ToString()</span></code></a>.</p>
@@ -553,9 +553,9 @@ running the script using <a class="reference internal" href="../../api_reference
 <p>The most direct, but slightly slower, way is to use
 <a class="reference internal" href="../../api_reference/emscripten.h.html#c.emscripten_run_script" title="emscripten_run_script"><code class="xref c c-func docutils literal notranslate"><span class="pre">emscripten_run_script()</span></code></a>. This effectively runs the specified
 JavaScript code from C/C++ using <code class="docutils literal notranslate"><span class="pre">eval()</span></code>. For example, to call the
-browser’s <code class="docutils literal notranslate"><span class="pre">alert()</span></code> function with the text ‘hi’, you would call the
-following JavaScript:</p>
-<div class="highlight-javascript notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="nx">emscripten_run_script</span><span class="p">(</span><span class="s2">&quot;alert(&#39;hi&#39;)&quot;</span><span class="p">);</span>
+browser’s <code class="docutils literal notranslate"><span class="pre">alert()</span></code> function with the text ‘hi’, you would write the
+following C code:</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">emscripten_run_script</span><span class="p">(</span><span class="s">&quot;alert(&#39;hi&#39;)&quot;</span><span class="p">);</span>
 </span></pre></div>
 </div>
 <div class="admonition note">
@@ -635,7 +635,7 @@ necessary to differentiate the code from the arguments passed later,
 which are the input values (this is how C macros work).</p></li>
 <li><p>clang-format may clobber Javascript constructions, such as <code class="docutils literal notranslate"><span class="pre">=&gt;</span></code>
 turning to <code class="docutils literal notranslate"><span class="pre">=</span> <span class="pre">&gt;</span></code>. To avoid this, add to your <code class="docutils literal notranslate"><span class="pre">.clang-format</span></code>:
-<code class="docutils literal notranslate"><span class="pre">WhitespaceSensitiveMacros:</span> <span class="pre">['EM_ASM',</span> <span class="pre">'EM_JS',</span> <span class="pre">'EM_ASM_INT',</span> <span class="pre">'EM_ASM_DOUBLE',</span> <span class="pre">'EM_ASM_PTR',</span> <span class="pre">'MAIN_THREAD_EM_ASM',</span> <span class="pre">'MAIN_THREAD_EM_ASM_INT',</span> <span class="pre">'MAIN_THREAD_EM_ASM_DOUBLE',</span> <span class="pre">'MAIN_THREAD_EM_ASM_DOUBLE',</span> <span class="pre">'MAIN_THREAD_ASYNC_EM_ASM']</span></code>.
+<code class="docutils literal notranslate"><span class="pre">WhitespaceSensitiveMacros:</span> <span class="pre">['EM_ASM',</span> <span class="pre">'EM_JS',</span> <span class="pre">'EM_ASM_INT',</span> <span class="pre">'EM_ASM_DOUBLE',</span> <span class="pre">'EM_ASM_PTR',</span> <span class="pre">'MAIN_THREAD_EM_ASM',</span> <span class="pre">'MAIN_THREAD_EM_ASM_INT',</span> <span class="pre">'MAIN_THREAD_EM_ASM_DOUBLE',</span> <span class="pre">'MAIN_THREAD_EM_ASM_PTR',</span> <span class="pre">'MAIN_THREAD_ASYNC_EM_ASM',</span> <span class="pre">'EM_ASYNC_JS']</span></code>.
 Or, turn <a class="reference external" href="https://clang.llvm.org/docs/ClangFormatStyleOptions.html#disabling-formatting-on-a-piece-of-code">clang-format off</a> by writing <code class="docutils literal notranslate"><span class="pre">//</span> <span class="pre">clang-format</span> <span class="pre">off</span></code>
 before the <code class="docutils literal notranslate"><span class="pre">EM_ASM</span></code> section and <code class="docutils literal notranslate"><span class="pre">//</span> <span class="pre">clang-format</span> <span class="pre">on</span></code> after it.</p></li>
 </ul>
@@ -748,7 +748,7 @@ initialization.</p>
 <p>A <cite>__postset</cite> is a string the compiler will emit directly to the
 output file. For the example above this code will be emitted.</p>
 <div class="highlight-javascript notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">_good_02</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
-</span><span data-line="2"><span class="w">   </span><span class="nx">_good_o2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">.</span><span class="nx">bind</span><span class="p">(</span><span class="nb">document</span><span class="p">);</span>
+</span><span data-line="2"><span class="w">   </span><span class="nx">_good_02</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">.</span><span class="nx">bind</span><span class="p">(</span><span class="nb">document</span><span class="p">);</span>
 </span><span data-line="3"><span class="w"> </span><span class="p">}</span>
 </span><span data-line="4">
 </span><span data-line="5"><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">_good_03</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
@@ -802,9 +802,9 @@ various methods to the functions we actually want.</p>
 </span><span data-line="27"><span class="w">  </span><span class="nx">method_01</span><span class="o">:</span><span class="w"> </span><span class="kd">function</span><span class="p">()</span><span class="w"> </span><span class="p">{},</span>
 </span><span data-line="28"><span class="w">  </span><span class="nx">method_01__deps</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="s1">&#39;$method_support&#39;</span><span class="p">],</span>
 </span><span data-line="29"><span class="w">  </span><span class="nx">method_02</span><span class="o">:</span><span class="w"> </span><span class="kd">function</span><span class="p">()</span><span class="w"> </span><span class="p">{},</span>
-</span><span data-line="30"><span class="w">  </span><span class="nx">method_01__deps</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="s1">&#39;$method_support&#39;</span><span class="p">],</span>
+</span><span data-line="30"><span class="w">  </span><span class="nx">method_02__deps</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="s1">&#39;$method_support&#39;</span><span class="p">],</span>
 </span><span data-line="31"><span class="w">  </span><span class="nx">method_03</span><span class="o">:</span><span class="w"> </span><span class="kd">function</span><span class="p">()</span><span class="w"> </span><span class="p">{},</span>
-</span><span data-line="32"><span class="w">  </span><span class="nx">method_01__deps</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="s1">&#39;$method_support&#39;</span><span class="p">],</span>
+</span><span data-line="32"><span class="w">  </span><span class="nx">method_03__deps</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="s1">&#39;$method_support&#39;</span><span class="p">],</span>
 </span><span data-line="33"><span class="w"> </span><span class="p">});</span>
 </span></pre></div>
 </div>
@@ -837,9 +837,9 @@ a function,</p>
 </span><span data-line="25"><span class="w">  </span><span class="nx">method_01</span><span class="o">:</span><span class="w"> </span><span class="kd">function</span><span class="p">()</span><span class="w"> </span><span class="p">{},</span>
 </span><span data-line="26"><span class="w">  </span><span class="nx">method_01__deps</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="s1">&#39;$method_support&#39;</span><span class="p">],</span>
 </span><span data-line="27"><span class="w">  </span><span class="nx">method_02</span><span class="o">:</span><span class="w"> </span><span class="kd">function</span><span class="p">()</span><span class="w"> </span><span class="p">{},</span>
-</span><span data-line="28"><span class="w">  </span><span class="nx">method_01__deps</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="s1">&#39;$method_support&#39;</span><span class="p">],</span>
+</span><span data-line="28"><span class="w">  </span><span class="nx">method_02__deps</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="s1">&#39;$method_support&#39;</span><span class="p">],</span>
 </span><span data-line="29"><span class="w">  </span><span class="nx">method_03</span><span class="o">:</span><span class="w"> </span><span class="kd">function</span><span class="p">()</span><span class="w"> </span><span class="p">{},</span>
-</span><span data-line="30"><span class="w">  </span><span class="nx">method_01__deps</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="s1">&#39;$method_support&#39;</span><span class="p">],</span>
+</span><span data-line="30"><span class="w">  </span><span class="nx">method_03__deps</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="s1">&#39;$method_support&#39;</span><span class="p">],</span>
 </span><span data-line="31"><span class="w"> </span><span class="p">});</span>
 </span></pre></div>
 </div>
