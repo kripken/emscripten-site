@@ -338,6 +338,13 @@ and reports <code class="docutils literal notranslate"><span class="pre">EAGAIN<
 time a blocking socket returns <code class="docutils literal notranslate"><span class="pre">EAGAIN</span></code>. Applications should use non-blocking
 sockets together with <code class="docutils literal notranslate"><span class="pre">poll()</span></code> or <code class="docutils literal notranslate"><span class="pre">epoll</span></code>, which can wait when called from
 a pthread, or when using <a class="reference internal" href="../tools_reference/settings_reference.html#asyncify"><span class="std std-ref">ASYNCIFY</span></a>.</p>
+<p>On a Windows host, <code class="docutils literal notranslate"><span class="pre">AF_UNIX</span></code> sockets are implemented with named pipes: the
+absolute form of the socket path is used as a name under <code class="docutils literal notranslate"><span class="pre">\\?\pipe\</span></code>. No file
+is created at the path, so the name is held only while a socket is bound to it,
+and there is no stale socket file to <code class="docutils literal notranslate"><span class="pre">unlink()</span></code> afterwards. Since the name
+does not refer to a socket file, such a socket can only reach other node or
+libuv peers that use the same mapping, not native Windows <code class="docutils literal notranslate"><span class="pre">AF_UNIX</span></code> programs,
+which use real socket files.</p>
 </section>
 <section id="full-posix-sockets-over-websocket-proxy-server">
 <h2>Full POSIX Sockets over WebSocket Proxy Server<a class="headerlink" href="#full-posix-sockets-over-websocket-proxy-server" title="Link to this heading">#</a></h2>
