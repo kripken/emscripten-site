@@ -587,7 +587,7 @@ emscripten_exit_with_live_runtime().</p>
 value must be large enough for the program’s requirements. If
 assertions are on, we will assert on not exceeding this, otherwise,
 it will fail silently.</p>
-<p>Default value: 64*1024</p>
+<p>Default value: 64kb</p>
 </section>
 <section id="malloc">
 <span id="id8"></span><h2>MALLOC<a class="headerlink" href="#malloc" title="Link to this heading">#</a></h2>
@@ -617,7 +617,7 @@ smaller. Otherwise, if you do allocate many small objects, dlmalloc
 is usually worth the extra size. dlmalloc is also a good choice if you want
 the extra security checks it does (such as noticing metadata corruption in
 its internal data structures, which emmalloc does not do).</p>
-<p>Default value: “dlmalloc”</p>
+<p>Default value: ‘dlmalloc’</p>
 </section>
 <section id="aborting-malloc">
 <span id="id9"></span><h2>ABORTING_MALLOC<a class="headerlink" href="#aborting-malloc" title="Link to this heading">#</a></h2>
@@ -650,7 +650,7 @@ memory region available for dynamic allocations via <cite>sbrk</cite>, <cite>mal
 your program’s memory to independently grow. In most cases we recommend using
 this setting rather than <cite>INITIAL_MEMORY</cite>. However, this setting does not work
 for imported memories (e.g. when dynamic linking is used).</p>
-<p>Default value: 16777216</p>
+<p>Default value: 16mb</p>
 </section>
 <section id="initial-memory">
 <span id="id11"></span><h2>INITIAL_MEMORY<a class="headerlink" href="#initial-memory" title="Link to this heading">#</a></h2>
@@ -689,7 +689,7 @@ work on all VMs.</p></li>
 </div></blockquote>
 <p>To use more than 2GB, set this to something higher, like 4GB.</p>
 <p>(This option was formerly called WASM_MEM_MAX and BINARYEN_MEM_MAX.)</p>
-<p>Default value: 2147483648</p>
+<p>Default value: 2gb</p>
 </section>
 <section id="allow-memory-growth">
 <span id="id13"></span><h2>ALLOW_MEMORY_GROWTH<a class="headerlink" href="#allow-memory-growth" title="Link to this heading">#</a></h2>
@@ -717,7 +717,7 @@ The larger this value is, the more memory the WebAssembly heap overreserves
 to reduce performance hiccups coming from memory resize, and the smaller
 this value is, the more memory is conserved, at the performance of more
 stuttering when the heap grows. (profiled to be on the order of ~20 msecs)</p>
-<p>Default value: 0.20</p>
+<p>Default value: 0.2</p>
 </section>
 <section id="memory-growth-geometric-cap">
 <span id="id15"></span><h2>MEMORY_GROWTH_GEOMETRIC_CAP<a class="headerlink" href="#memory-growth-geometric-cap" title="Link to this heading">#</a></h2>
@@ -725,7 +725,7 @@ stuttering when the heap grows. (profiled to be on the order of ~20 msecs)</p>
 this value to constrain the geometric grow to not exceed a specific rate.
 Pass MEMORY_GROWTH_GEOMETRIC_CAP=0 to disable the cap and allow unbounded
 size increases.</p>
-<p>Default value: 96*1024*1024</p>
+<p>Default value: 96mb</p>
 </section>
 <section id="memory-growth-linear-step">
 <span id="id16"></span><h2>MEMORY_GROWTH_LINEAR_STEP<a class="headerlink" href="#memory-growth-linear-step" title="Link to this heading">#</a></h2>
@@ -1000,7 +1000,7 @@ work (but adds overhead)</p>
 <section id="gl-max-temp-buffer-size">
 <span id="id47"></span><h2>GL_MAX_TEMP_BUFFER_SIZE<a class="headerlink" href="#gl-max-temp-buffer-size" title="Link to this heading">#</a></h2>
 <p>How large GL emulation temp buffers are</p>
-<p>Default value: 2097152</p>
+<p>Default value: 2mb</p>
 </section>
 <section id="gl-unsafe-opts">
 <span id="id48"></span><h2>GL_UNSAFE_OPTS<a class="headerlink" href="#gl-unsafe-opts" title="Link to this heading">#</a></h2>
@@ -1240,7 +1240,7 @@ at compile time, there is no runtime behavior change.</p></li>
 </ul>
 <p>Note that by default we do not include the ‘shell’ environment since direct
 usage of d8, spidermonkey and jsc is extremely rare.</p>
-<p>Default value: [‘web’, ‘webview’, ‘worker’, ‘node’]</p>
+<p>Default value: [web,webview,worker,node]</p>
 </section>
 <section id="lz4">
 <span id="id74"></span><h2>LZ4<a class="headerlink" href="#lz4" title="Link to this heading">#</a></h2>
@@ -1405,7 +1405,7 @@ otherwise asyncify must assume an indirect call can reach almost everywhere.</p>
 info. This must be large enough to store the call stack and locals. If it is
 too small, you will see a wasm trap due to executing an “unreachable”
 instruction. In that case, you should increase this size.</p>
-<p>Default value: 4096</p>
+<p>Default value: 4kb</p>
 </section>
 <section id="asyncify-remove">
 <span id="id85"></span><h2>ASYNCIFY_REMOVE<a class="headerlink" href="#asyncify-remove" title="Link to this heading">#</a></h2>
@@ -1582,7 +1582,7 @@ list contains a set of commonly used symbols.</p>
 <li><p>wasmMemory</p></li>
 <li><p>wasmBinary</p></li>
 </ul>
-<p>Default value: (multi-line value, see settings.js)</p>
+<p>Default value: [ENVIRONMENT,arguments,canvas,dynamicLibraries,elementPointerLock,instantiateWasm,locateFile,monitorRunDependencies,noExitRuntime,noInitialRun,onAbort,onExit,onRuntimeInitialized,postRun,preInit,preRun,print,printErr,setStatus,statusMessage,stderr,stdin,stdout,thisProgram,wasm,websocket]</p>
 </section>
 <section id="case-insensitive-fs">
 <span id="id97"></span><h2>CASE_INSENSITIVE_FS<a class="headerlink" href="#case-insensitive-fs" title="Link to this heading">#</a></h2>
@@ -2058,7 +2058,7 @@ codebase it may help reduce code size a little bit.</p>
 <p>A comma-separated list of extra passes to run in the binaryen optimizer.
 Setting this does not override/replace the default passes. It is appended at
 the end of the list of passes.</p>
-<p>Default value: “”</p>
+<p>Default value: ‘’</p>
 </section>
 <section id="wasm-async-compilation">
 <span id="id132"></span><h2>WASM_ASYNC_COMPILATION<a class="headerlink" href="#wasm-async-compilation" title="Link to this heading">#</a></h2>
@@ -2341,7 +2341,7 @@ tga, xcf, xpm, xv</p>
 <p class="admonition-title">Note</p>
 <p>Applicable during both linking and compilation</p>
 </div>
-<p>Default value: [“ogg”]</p>
+<p>Default value: [ogg]</p>
 </section>
 <section id="use-sqlite3">
 <span id="id161"></span><h2>USE_SQLITE3<a class="headerlink" href="#use-sqlite3" title="Link to this heading">#</a></h2>
@@ -2560,7 +2560,7 @@ contexts. This needs browser support for the OffscreenCanvas specification.</p>
 <p>If you are using PROXY_TO_PTHREAD with OFFSCREENCANVAS_SUPPORT, then specify
 here a comma separated list of CSS ID selectors to canvases to proxy over
 to the pthread at program startup, e.g. ‘#canvas1, #canvas2’.</p>
-<p>Default value: “#canvas”</p>
+<p>Default value: ‘#canvas’</p>
 </section>
 <section id="offscreen-framebuffer">
 <span id="id180"></span><h2>OFFSCREEN_FRAMEBUFFER<a class="headerlink" href="#offscreen-framebuffer" title="Link to this heading">#</a></h2>
@@ -3115,7 +3115,7 @@ Explicit HTTPS origin list — restricted to those origins only:</p>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">[]</span></code> — same-site only (omits the <code class="docutils literal notranslate"><span class="pre">origins</span></code> field entirely).</p>
 <p>Mixing <code class="docutils literal notranslate"><span class="pre">'*'</span></code> with explicit origins is a link-time error.</p>
-<p>Default value: [‘*’]</p>
+<p>Default value: [*]</p>
 </section>
 <section id="fake-dylibs">
 <span id="id226"></span><h2>FAKE_DYLIBS<a class="headerlink" href="#fake-dylibs" title="Link to this heading">#</a></h2>
