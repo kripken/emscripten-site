@@ -221,8 +221,10 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#debug-vs-release-profiles">Debug vs. Release Profiles</a></li>
 </ul>
 </li>
+<li><a class="reference internal" href="#building-existing-projects-and-libraries">Building Existing Projects and Libraries</a></li>
 <li><a class="reference internal" href="#common-pitfalls">Common Pitfalls</a><ul>
 <li><a class="reference internal" href="#asynchronous-code-execution-and-main-thread-blocking">Asynchronous Code Execution and Main Thread Blocking</a></li>
+<li><a class="reference internal" href="#memory-growth-and-stack-limits">Memory Growth and Stack Limits</a></li>
 </ul>
 </li>
 </ul>
@@ -295,9 +297,20 @@ emitting warnings, but that is not always possible.</p>
 <ul class="simple">
 <li><p><strong>Avoid high-frequency calls between WebAssembly and JavaScript</strong>; for
 example, avoid per-pixel or per-sample calls in favor of operations that
-process entire memory regions or buffers.</p></li>
-<li><p><strong>Avoid shipping debug information in production</strong>; see below for recommended
-release build flags.</p></li>
+process entire memory regions or buffers in linear memory.</p></li>
+<li><p><strong>Prefer static linking over dynamic linking.</strong> Emscripten works best with
+static archive libraries (<code class="docutils literal notranslate"><span class="pre">.a</span></code>). Shared libraries (<code class="docutils literal notranslate"><span class="pre">.so</span></code>, <code class="docutils literal notranslate"><span class="pre">.dylib</span></code>,
+<code class="docutils literal notranslate"><span class="pre">.dll</span></code>) and <a class="reference internal" href="Dynamic-Linking.html#dynamic-linking"><span class="std std-ref">dynamic linking</span></a> (<code class="docutils literal notranslate"><span class="pre">-sMAIN_MODULE</span></code> /
+<code class="docutils literal notranslate"><span class="pre">-sSIDE_MODULE</span></code>) disable whole-program optimizations and add code-size and
+runtime overhead; avoid them unless runtime plugin loading is strictly
+required.</p></li>
+<li><p><strong>Validate with assertions during development.</strong> Run and test your compiled
+module in a real browser environment with <code class="docutils literal notranslate"><span class="pre">-sASSERTIONS</span></code> enabled (see
+<a class="reference internal" href="../tools_reference/settings_reference.html#assertions"><span class="std std-ref">ASSERTIONS</span></a>) to catch invalid memory accesses, stack overflows, missing
+exports, or ABI mismatches early, and confirm no console warnings or
+unhandled errors appear. See <a class="reference internal" href="../porting/Debugging.html#debugging"><span class="std std-ref">Debugging</span></a> for more details.</p></li>
+<li><p><strong>Avoid shipping debug information or assertions in production</strong>; see below
+for recommended release build flags.</p></li>
 </ul>
 </section>
 <section id="command-line-style">
@@ -305,9 +318,10 @@ release build flags.</p></li>
 <p>Keeping the command line flag usage minimal and consistent helps with codebase
 understanding and avoids deviating from the well-lit path.</p>
 <ul class="simple">
-<li><p><strong>Don’t pass settings that are enabled by default.</strong> To keep command lines
-clean and concise, omit redundant options that are already default in modern
-Emscripten (such as <code class="docutils literal notranslate"><span class="pre">-sWASM=1</span></code>).</p></li>
+<li><p><strong>Don’t pass settings that are enabled by default or implied.</strong> To keep
+command lines clean and concise, omit redundant options that are already
+default in modern Emscripten (such as <code class="docutils literal notranslate"><span class="pre">-sWASM</span></code>) or implied by another option
+(such as <code class="docutils literal notranslate"><span class="pre">-sMODULARIZE</span></code> when <code class="docutils literal notranslate"><span class="pre">-sEXPORT_ES6</span></code> is enabled).</p></li>
 <li><p><strong>Prefer standard compiler flags</strong> over Emscripten-specific ones where
 possible (for example, prefer <code class="docutils literal notranslate"><span class="pre">-pthread</span></code> over <code class="docutils literal notranslate"><span class="pre">-sUSE_PTHREADS</span></code> and
 <code class="docutils literal notranslate"><span class="pre">-m64</span></code> over <code class="docutils literal notranslate"><span class="pre">-sMEMORY64</span></code>).</p></li>
@@ -332,50 +346,112 @@ deprecated or legacy compatibility features.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">-sEXPORT_ES6</span></code>: Output a modern ES6 module (<code class="docutils literal notranslate"><span class="pre">module.mjs</span></code>). This option
 implies <code class="docutils literal notranslate"><span class="pre">-sMODULARIZE</span></code> so the generated code will be encapsulated and not
 impact the global namespace.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">-sENVIRONMENT=web</span></code>: Limit the runtime support to only the environments you
-are targeting. This reduces code size by, for example, omitting Node.js and
-compatibility code.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">-sENVIRONMENT=web</span></code> (or <code class="docutils literal notranslate"><span class="pre">-sENVIRONMENT=worker</span></code>, or
+<code class="docutils literal notranslate"><span class="pre">-sENVIRONMENT=web,worker</span></code>): Limit the runtime support to only the
+environments you are targeting. This reduces code size by, for example,
+omitting Node.js and shell compatibility code (see <a class="reference internal" href="../tools_reference/settings_reference.html#environment"><span class="std std-ref">ENVIRONMENT</span></a> and
+<a class="reference internal" href="../optimizing/Optimizing-Code.html#optimizing-code-size"><span class="std std-ref">Code size</span></a>).</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">-Werror</span> <span class="pre">-Wall</span></code>: Treat warnings as errors to catch C++ bugs and invalid
 compiler settings early.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">-O3</span></code>, <code class="docutils literal notranslate"><span class="pre">-Os</span></code>, or <code class="docutils literal notranslate"><span class="pre">-Oz</span></code>: For release builds, choose <code class="docutils literal notranslate"><span class="pre">-O3</span></code> when runtime
 performance is most critical, or <code class="docutils literal notranslate"><span class="pre">-Os</span></code> / <code class="docutils literal notranslate"><span class="pre">-Oz</span></code> when minimizing binary
-payload size is the priority.</p></li>
+payload size is the priority (see <a class="reference internal" href="../optimizing/Optimizing-Code.html#optimizing-code-oz-os"><span class="std std-ref">Trading off code size and performance</span></a>).</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">-flto</span></code>: Enable Link-Time Optimization (LTO) during both the compilation and
 linking steps of release builds for maximum runtime performance and size
-reduction.</p></li>
+reduction (see <a class="reference internal" href="../optimizing/Optimizing-Code.html#optimizing-code"><span class="std std-ref">Optimizing Code</span></a> for more details).</p></li>
 </ul>
 <section id="debug-vs-release-profiles">
 <h3>Debug vs. Release Profiles<a class="headerlink" href="#debug-vs-release-profiles" title="Link to this heading">#</a></h3>
 <p>When configuring build profiles, keep compile and link flags consistent within
 each configuration:</p>
 <ul class="simple">
-<li><p><strong>Release Builds:</strong> Use <code class="docutils literal notranslate"><span class="pre">-Oz</span></code>, <code class="docutils literal notranslate"><span class="pre">-Os</span></code> or <code class="docutils literal notranslate"><span class="pre">-O3</span></code> combined with <code class="docutils literal notranslate"><span class="pre">-flto</span></code>.
-Add <code class="docutils literal notranslate"><span class="pre">--closure=1</span></code> to get minified JavaScript too, unless you plan to minify
-with an external tool.</p></li>
+<li><p><strong>Release Builds:</strong> Use <code class="docutils literal notranslate"><span class="pre">-Oz</span></code>, <code class="docutils literal notranslate"><span class="pre">-Os</span></code> or <code class="docutils literal notranslate"><span class="pre">-O3</span></code> combined with <code class="docutils literal notranslate"><span class="pre">-flto</span></code> on
+both compile and link steps, and omit debug flags (<code class="docutils literal notranslate"><span class="pre">-g</span></code>) and
+<code class="docutils literal notranslate"><span class="pre">-sASSERTIONS</span></code> (assertions are disabled by default at <code class="docutils literal notranslate"><span class="pre">-O1</span></code> and above).
+Add <code class="docutils literal notranslate"><span class="pre">--closure=1</span></code> (see <a class="reference internal" href="../tools_reference/emcc.html#emcc-closure"><span class="std std-ref">--closure 0|1|2</span></a>) when linking to get minified
+JavaScript too, unless you plan to minify with an external tool. See
+<a class="reference internal" href="../optimizing/Optimizing-Code.html#optimizing-code"><span class="std std-ref">Optimizing Code</span></a> for more details.</p></li>
 <li><p><strong>Debug Builds:</strong> Use <code class="docutils literal notranslate"><span class="pre">-g</span></code> when compiling and either <code class="docutils literal notranslate"><span class="pre">-g</span></code>,
-<code class="docutils literal notranslate"><span class="pre">-gline-tables-only</span></code>, or <code class="docutils literal notranslate"><span class="pre">-gsource-map</span></code> when linking. Avoid optimization
-flags (such as <code class="docutils literal notranslate"><span class="pre">-O2</span></code> or <code class="docutils literal notranslate"><span class="pre">-O3</span></code>) or <code class="docutils literal notranslate"><span class="pre">-flto</span></code> during debug builds for
-faster compilation and accurate debugging.</p></li>
+<code class="docutils literal notranslate"><span class="pre">-gline-tables-only</span></code>, or <code class="docutils literal notranslate"><span class="pre">-gsource-map</span></code> when linking, alongside
+<code class="docutils literal notranslate"><span class="pre">-sASSERTIONS</span></code> (enabled by default at <code class="docutils literal notranslate"><span class="pre">-O0</span></code>; see <a class="reference internal" href="../tools_reference/settings_reference.html#assertions"><span class="std std-ref">ASSERTIONS</span></a>).
+Avoid optimization flags (such as <code class="docutils literal notranslate"><span class="pre">-O2</span></code> or <code class="docutils literal notranslate"><span class="pre">-O3</span></code>) or <code class="docutils literal notranslate"><span class="pre">-flto</span></code> during
+debug builds for faster compilation and accurate debugging. See
+<a class="reference internal" href="../porting/Debugging.html#debugging"><span class="std std-ref">Debugging</span></a> for more details.</p></li>
 </ul>
 </section>
+</section>
+<section id="building-existing-projects-and-libraries">
+<h2>Building Existing Projects and Libraries<a class="headerlink" href="#building-existing-projects-and-libraries" title="Link to this heading">#</a></h2>
+<p>When integrating Emscripten into a web application, wire the compilation step
+into your project’s build pipeline so WebAssembly artifacts are built before
+bundling. When building third-party C/C++ libraries with existing build
+systems, use Emscripten’s helper scripts rather than invoking the build tools
+directly (see <a class="reference internal" href="Building-Projects.html#building-projects"><span class="std std-ref">Building Projects</span></a>):</p>
+<ul>
+<li><p><strong>CMake projects:</strong> Configure a separate build directory from native builds
+with <code class="docutils literal notranslate"><span class="pre">emcmake</span></code> and build static libraries (see <a class="reference internal" href="CMake.html#cmake-support"><span class="std std-ref">CMake support</span></a>):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">emcmake<span class="w"> </span>cmake<span class="w"> </span>-B<span class="w"> </span>build<span class="w"> </span>-DCMAKE_BUILD_TYPE<span class="o">=</span>Release<span class="w"> </span>-DBUILD_SHARED_LIBS<span class="o">=</span>OFF
+</span><span data-line="2">cmake<span class="w"> </span>--build<span class="w"> </span>build
+</span></pre></div>
+</div>
+</li>
+<li><p><strong>Autoconf / Make projects:</strong> Use <code class="docutils literal notranslate"><span class="pre">emconfigure</span></code> to configure
+cross-compilation and disable shared libraries, then build with <code class="docutils literal notranslate"><span class="pre">emmake</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">emconfigure<span class="w"> </span>./configure<span class="w"> </span>--host<span class="o">=</span>wasm32-unknown-emscripten<span class="w"> </span>--disable-shared
+</span><span data-line="2">emmake<span class="w"> </span>make
+</span></pre></div>
+</div>
+</li>
+</ul>
 </section>
 <section id="common-pitfalls">
 <h2>Common Pitfalls<a class="headerlink" href="#common-pitfalls" title="Link to this heading">#</a></h2>
 <section id="asynchronous-code-execution-and-main-thread-blocking">
 <h3>Asynchronous Code Execution and Main Thread Blocking<a class="headerlink" href="#asynchronous-code-execution-and-main-thread-blocking" title="Link to this heading">#</a></h3>
-<p><strong>Don’t run long synchronous loops on the browser main thread.</strong> The browser
-uses cooperative multitasking; blocking the main UI thread prevents rendering
-and freezes the web page.</p>
+<p><strong>Don’t run long synchronous loops or heavy compute on the browser main
+thread.</strong> The browser uses cooperative multitasking; blocking the main UI thread
+prevents rendering and freezes the web page.</p>
 <ul class="simple">
-<li><p>Restructure infinite loops to yield to the event loop using
-<a class="reference internal" href="../api_reference/emscripten.h.html#c.emscripten_set_main_loop" title="emscripten_set_main_loop"><code class="xref c c-func docutils literal notranslate"><span class="pre">emscripten_set_main_loop()</span></code></a>
-(see <a class="reference internal" href="../porting/emscripten-runtime-environment.html#emscripten-runtime-environment-howto-main-loop"><span class="std std-ref">Implementing an asynchronous main loop in C/C++</span></a>).</p></li>
-<li><p>For synchronous-looking C++ code that must pause (or interact with
-asynchronous JavaScript APIs such as <code class="docutils literal notranslate"><span class="pre">fetch()</span></code> or Web Promises) without
-refactoring into callbacks, use <a class="reference internal" href="../porting/asyncify.html#yielding-to-main-loop"><span class="std std-ref">Asyncify</span></a>
-(<code class="docutils literal notranslate"><span class="pre">-sASYNCIFY</span></code>) or JavaScript Promise Integration (<code class="docutils literal notranslate"><span class="pre">-sJSPI</span></code>).</p></li>
-<li><p>Offload heavy compute or blocking operations to background workers using
-<a class="reference internal" href="../porting/pthreads.html"><span class="doc">multithreading and pthreads</span></a> (<code class="docutils literal notranslate"><span class="pre">-pthread</span></code>).</p></li>
+<li><p><strong>Run the WebAssembly module in a Web Worker:</strong> For heavy computation, the
+simplest option is often to instantiate your ES6 module inside a dedicated
+module Web Worker (<code class="docutils literal notranslate"><span class="pre">new</span> <span class="pre">Worker(...,</span> <span class="pre">{</span> <span class="pre">type:</span> <span class="pre">'module'</span> <span class="pre">})</span></code>) and transfer
+results back via <code class="docutils literal notranslate"><span class="pre">postMessage</span></code>. Unlike <code class="docutils literal notranslate"><span class="pre">-pthread</span></code>, this does not require
+modifying C++ code or enabling <code class="docutils literal notranslate"><span class="pre">SharedArrayBuffer</span></code> / cross-origin isolation
+headers.</p></li>
+<li><p><strong>Use multithreading (``-pthread``):</strong> Offload heavy compute or blocking
+operations to background workers using
+<a class="reference internal" href="../porting/pthreads.html"><span class="doc">multithreading and pthreads</span></a> (<code class="docutils literal notranslate"><span class="pre">-pthread</span></code>). Note
+that <code class="docutils literal notranslate"><span class="pre">-pthread</span></code> requires <code class="docutils literal notranslate"><span class="pre">SharedArrayBuffer</span></code>, which requires serving the
+page with <code class="docutils literal notranslate"><span class="pre">Cross-Origin-Opener-Policy:</span> <span class="pre">same-origin</span></code> and
+<code class="docutils literal notranslate"><span class="pre">Cross-Origin-Embedder-Policy:</span> <span class="pre">require-corp</span></code> headers.</p></li>
+<li><p><strong>Yield to the browser event loop:</strong> Restructure infinite loops to run one
+frame or step at a time using <a class="reference internal" href="../api_reference/emscripten.h.html#c.emscripten_set_main_loop" title="emscripten_set_main_loop"><code class="xref c c-func docutils literal notranslate"><span class="pre">emscripten_set_main_loop()</span></code></a> (see
+<a class="reference internal" href="../porting/emscripten-runtime-environment.html#emscripten-runtime-environment-howto-main-loop"><span class="std std-ref">Implementing an asynchronous main loop in C/C++</span></a>). For
+synchronous-looking C++ code that must pause (or interact with asynchronous
+JavaScript APIs such as <code class="docutils literal notranslate"><span class="pre">fetch()</span></code> or Web Promises) without refactoring into
+callbacks, use <a class="reference internal" href="../porting/asyncify.html#yielding-to-main-loop"><span class="std std-ref">Asyncify</span></a> (<code class="docutils literal notranslate"><span class="pre">-sASYNCIFY</span></code>) or
+JavaScript Promise Integration (<code class="docutils literal notranslate"><span class="pre">-sJSPI</span></code>).</p></li>
+</ul>
+</section>
+<section id="memory-growth-and-stack-limits">
+<h3>Memory Growth and Stack Limits<a class="headerlink" href="#memory-growth-and-stack-limits" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><strong>Re-read linear memory views after calls when memory growth is enabled:</strong> If
+you link with <code class="docutils literal notranslate"><span class="pre">-sALLOW_MEMORY_GROWTH</span></code> (see <a class="reference internal" href="../tools_reference/settings_reference.html#allow-memory-growth"><span class="std std-ref">ALLOW_MEMORY_GROWTH</span></a>), any
+WebAssembly call that allocates memory can grow the heap and <strong>detach</strong> the
+underlying <code class="docutils literal notranslate"><span class="pre">ArrayBuffer</span></code>. Read <code class="docutils literal notranslate"><span class="pre">module.HEAPU8</span></code> fresh after the call
+returns rather than caching <code class="docutils literal notranslate"><span class="pre">HEAPU8</span></code> or <code class="docutils literal notranslate"><span class="pre">HEAPU8.buffer</span></code> across calls, or
+enable resizable <code class="docutils literal notranslate"><span class="pre">ArrayBuffer</span></code> support with <code class="docutils literal notranslate"><span class="pre">-sGROWABLE_ARRAYBUFFERS</span></code>
+(see <a class="reference internal" href="../tools_reference/settings_reference.html#growable-arraybuffers"><span class="std std-ref">GROWABLE_ARRAYBUFFERS</span></a>).</p></li>
+<li><p><strong>Watch for stack overflows in recursive or stack-heavy code:</strong> Emscripten’s
+default execution stack size is 64 KB (<code class="docutils literal notranslate"><span class="pre">-sSTACK_SIZE=64KB</span></code>; see
+<a class="reference internal" href="../tools_reference/settings_reference.html#stack-size"><span class="std std-ref">STACK_SIZE</span></a>), which is much smaller than native desktop OS stacks.
+Deeply recursive algorithms (such as recursive ray tracers or tree traversals)
+or large stack-allocated buffers can silently corrupt linear memory in release
+builds. Rewrite deep recursion iteratively, allocate large buffers on the
+heap, or link with a larger stack (for example, <code class="docutils literal notranslate"><span class="pre">-sSTACK_SIZE=1MB</span></code>).
+Building with <code class="docutils literal notranslate"><span class="pre">-sASSERTIONS</span></code> enables runtime stack overflow checks to catch
+this during development.</p></li>
 </ul>
 </section>
 </section>
