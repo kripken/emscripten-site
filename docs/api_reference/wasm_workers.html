@@ -226,7 +226,7 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#pthread-topology-is-flat-wasm-workers-are-hierarchical">Pthread topology is flat - Wasm Workers are hierarchical</a></li>
 <li><a class="reference internal" href="#pthreads-can-use-the-wasm-worker-synchronization-api">Pthreads can use the Wasm Worker synchronization API</a></li>
 <li><a class="reference internal" href="#wasm-workers-cannot-use-the-pthread-api-unless-building-in-hybrid-mode">Wasm Workers cannot use the pthread API, unless building in hybrid mode</a></li>
-<li><a class="reference internal" href="#pthreads-have-a-thread-main-function-and-atexit-handlers">Pthreads have a &#8220;thread main&#8221; function and atexit handlers</a></li>
+<li><a class="reference internal" href="#pthreads-have-a-thread-main-function-and-exit-handlers">Pthreads have a &#8220;thread main&#8221; function and exit handlers</a></li>
 <li><a class="reference internal" href="#pthreads-have-a-per-thread-incoming-proxy-message-queue-wasm-workers-do-not">Pthreads have a per-thread incoming proxy message queue, Wasm Workers do not</a></li>
 <li><a class="reference internal" href="#pthreads-synchronize-wallclock-times">Pthreads synchronize wallclock times</a></li>
 <li><a class="reference internal" href="#input-events-api-backproxies-only-to-pthreads">Input events API backproxies only to pthreads</a></li>
@@ -385,7 +385,7 @@ keywords.</p></li>
 <code class="docutils literal notranslate"><span class="pre">test/wasm_worker/wasm_worker_tls_wasm_assembly.c/.S</span></code> for example code)</p></li>
 <li><p>Both types of threads have a concept of a thread ID (<code class="docutils literal notranslate"><span class="pre">pthread_self()</span></code> for
 pthreads, <code class="docutils literal notranslate"><span class="pre">emscripten_wasm_worker_self_id()</span></code> for Wasm
-Workers).  <cite>gettid()</cite> works in both contexts so is more portable.</p></li>
+Workers).  <code class="docutils literal notranslate"><span class="pre">gettid()</span></code> works in both contexts so is more portable.</p></li>
 <li><p>Both types of threads can perform an event-based and an infinite loop
 programming model.</p></li>
 <li><p>Both can use <code class="docutils literal notranslate"><span class="pre">EM_ASM</span></code> and <code class="docutils literal notranslate"><span class="pre">EM_JS</span></code> API to execute JS code on the calling
@@ -399,13 +399,13 @@ directive) to execute JS code on the calling thread.</p></li>
 <p>However, the differences are more notable.</p>
 <section id="c11-thread-apis-are-not-available-under-wasm-workers">
 <h3>C11 thread APIs are not available under Wasm Workers<a class="headerlink" href="#c11-thread-apis-are-not-available-under-wasm-workers" title="Link to this heading">#</a></h3>
-<p>Becuase our C11 threading API is based on pthreads internally these APIs are not
-available under Wasm Worker.</p>
+<p>Because our C11 threading API is based on pthreads internally, these APIs are
+not available under Wasm Workers.</p>
 </section>
 <section id="some-standard-c-apis-are-not-available-under-wasm-workers">
 <h3>Some standard C++ APIs are not available under Wasm Workers<a class="headerlink" href="#some-standard-c-apis-are-not-available-under-wasm-workers" title="Link to this heading">#</a></h3>
-<p>Some parts of the libc++ stndard library are not available under Wasm Workers
-becuase they depend on pthreads internally.  For example <cite>std::call_once`</cite>:
+<p>Some parts of the libc++ standard library are not available under Wasm Workers
+because they depend on pthreads internally.  For example <code class="docutils literal notranslate"><span class="pre">std::call_once</span></code>:
 <a class="reference external" href="https://github.com/emscripten-core/emscripten/issues/26375">https://github.com/emscripten-core/emscripten/issues/26375</a>.</p>
 </section>
 <section id="pthreads-can-proxy-js-functions">
@@ -414,13 +414,13 @@ becuase they depend on pthreads internally.  For example <cite>std::call_once`</
 <code class="docutils literal notranslate"><span class="pre">MAIN_THREAD_ASYNC_EM_ASM()</span></code> functions and the <code class="docutils literal notranslate"><span class="pre">foo__proxy:</span> <span class="pre">'sync'/'async'</span></code>
 proxying directive in JS libraries.</p>
 <p>Wasm Workers on the other hand do not provide a built-in JS function proxying
-facility. Proxying a JS function with Wasm Workers can be done by explicitly
-passing the address of that function to the
-<code class="docutils literal notranslate"><span class="pre">emscripten_wasm_worker_post_function_*</span></code> API.</p>
+facility. Invoking a function on another Wasm Worker or parent thread can be
+done explicitly via the <code class="docutils literal notranslate"><span class="pre">emscripten_wasm_worker_post_function_*()</span></code> API, which
+can only target direct children or the parent thread.</p>
 <p>If you need to synchronously wait for the posted function to finish from within
-a Worker, use one of the <code class="docutils literal notranslate"><span class="pre">emscripten_wasm_worker_*()</span></code> thread synchronization
-functions to sleep the calling thread until the callee has finished the
-operation.</p>
+a Worker, use one of the <code class="docutils literal notranslate"><span class="pre">emscripten_lock_*</span></code>, <code class="docutils literal notranslate"><span class="pre">emscripten_semaphore_*</span></code>, or
+<code class="docutils literal notranslate"><span class="pre">emscripten_condvar_*</span></code> synchronization functions to sleep the calling thread
+until the callee has finished the operation.</p>
 </section>
 <section id="pthreads-have-cancellation-points">
 <h3>Pthreads have cancellation points<a class="headerlink" href="#pthreads-have-cancellation-points" title="Link to this heading">#</a></h3>
@@ -457,10 +457,11 @@ nested Workers are <a class="reference external" href="https://webkit.org/b/2272
 </section>
 <section id="pthreads-can-use-the-wasm-worker-synchronization-api">
 <h3>Pthreads can use the Wasm Worker synchronization API<a class="headerlink" href="#pthreads-can-use-the-wasm-worker-synchronization-api" title="Link to this heading">#</a></h3>
-<p>The multithreading synchronization primitives offered in
-<code class="docutils literal notranslate"><span class="pre">emscripten/wasm_worker.h</span></code> (<code class="docutils literal notranslate"><span class="pre">emscripten_lock_*</span></code>, <code class="docutils literal notranslate"><span class="pre">emscripten_semaphore_*</span></code>,
-<code class="docutils literal notranslate"><span class="pre">emscripten_condvar_*</span></code>) can be freely invoked from within pthreads if one so
-wishes.</p>
+<p>The multithreading synchronization primitives declared in
+<code class="docutils literal notranslate"><span class="pre">emscripten/threading_primitives.h</span></code> (included by both
+<code class="docutils literal notranslate"><span class="pre">emscripten/wasm_worker.h</span></code> and <code class="docutils literal notranslate"><span class="pre">emscripten/threading.h</span></code>) can be freely
+invoked from within pthreads (<code class="docutils literal notranslate"><span class="pre">emscripten_lock_*</span></code>,
+<code class="docutils literal notranslate"><span class="pre">emscripten_semaphore_*</span></code>, and <code class="docutils literal notranslate"><span class="pre">emscripten_condvar_*</span></code>).</p>
 </section>
 <section id="wasm-workers-cannot-use-the-pthread-api-unless-building-in-hybrid-mode">
 <h3>Wasm Workers cannot use the pthread API, unless building in hybrid mode<a class="headerlink" href="#wasm-workers-cannot-use-the-pthread-api-unless-building-in-hybrid-mode" title="Link to this heading">#</a></h3>
@@ -474,14 +475,15 @@ In this mode, Wasm Workers support a subset of the pthread API:</p>
 <li><p><code class="docutils literal notranslate"><span class="pre">pthread_self()</span></code> and <code class="docutils literal notranslate"><span class="pre">pthread_equal()</span></code></p></li>
 <li><p>Thread Specific Data (TSD) via <code class="docutils literal notranslate"><span class="pre">pthread_getspecific()</span></code> and
 <code class="docutils literal notranslate"><span class="pre">pthread_setspecific()</span></code></p></li>
-<li><p>Thread synchronization API such was <cite>pthread_mutex_*</cite> and <cite>pthread_cond_*</cite>.</p></li>
+<li><p>Thread synchronization APIs such as <code class="docutils literal notranslate"><span class="pre">pthread_mutex_*</span></code> and
+<code class="docutils literal notranslate"><span class="pre">pthread_cond_*</span></code>.</p></li>
 </ul>
 <p>APIs that manage the thread lifecycle (like <code class="docutils literal notranslate"><span class="pre">pthread_create</span></code>,
 <code class="docutils literal notranslate"><span class="pre">pthread_join</span></code>, <code class="docutils literal notranslate"><span class="pre">pthread_detach</span></code>, <code class="docutils literal notranslate"><span class="pre">pthread_cancel</span></code>) are still not
 supported for Wasm Workers, even in hybrid mode.</p>
 </section>
-<section id="pthreads-have-a-thread-main-function-and-atexit-handlers">
-<h3>Pthreads have a “thread main” function and atexit handlers<a class="headerlink" href="#pthreads-have-a-thread-main-function-and-atexit-handlers" title="Link to this heading">#</a></h3>
+<section id="pthreads-have-a-thread-main-function-and-exit-handlers">
+<h3>Pthreads have a “thread main” function and exit handlers<a class="headerlink" href="#pthreads-have-a-thread-main-function-and-exit-handlers" title="Link to this heading">#</a></h3>
 <p>The startup/execution model of pthreads is to start up executing a given thread
 entry point function. When that function exits, the pthread will also (by
 default) quit, and the Worker hosting that pthread will return to the Worker
@@ -493,9 +495,11 @@ to receive more functions (or worker scope web events) to execute. A Wasm
 Worker will only quit with a call to
 <code class="docutils literal notranslate"><span class="pre">emscripten_terminate_wasm_worker(worker_id)</span></code> or
 <code class="docutils literal notranslate"><span class="pre">emscripten_terminate_all_wasm_workers()</span></code>.</p>
-<p>Pthreads allow one to register thread exit handlers via <code class="docutils literal notranslate"><span class="pre">pthread_atexit</span></code>,
-which will be called when the thread quits. Wasm Workers do not have this
-concept.</p>
+<p>Pthreads allow registering thread exit cleanup via
+<code class="docutils literal notranslate"><span class="pre">pthread_cleanup_push()</span></code>/<code class="docutils literal notranslate"><span class="pre">pthread_cleanup_pop()</span></code>,
+<code class="docutils literal notranslate"><span class="pre">pthread_key_create()</span></code> destructors, and C++ <code class="docutils literal notranslate"><span class="pre">thread_local</span></code> destructors
+(as well as process-level <code class="docutils literal notranslate"><span class="pre">atexit()</span></code> handlers). Wasm Workers do not execute
+thread cleanup handlers or TLS destructors when terminated.</p>
 </section>
 <section id="pthreads-have-a-per-thread-incoming-proxy-message-queue-wasm-workers-do-not">
 <h3>Pthreads have a per-thread incoming proxy message queue, Wasm Workers do not<a class="headerlink" href="#pthreads-have-a-per-thread-incoming-proxy-message-queue-wasm-workers-do-not" title="Link to this heading">#</a></h3>
@@ -503,11 +507,12 @@ concept.</p>
 to implement support APIs for example for MEMFS filesystem and Offscreen
 Framebuffer (WebGL emulated from a Worker) features, main browser thread and
 each pthread have a system-backed “proxy message queue” to receive messages.</p>
-<p>This enables user code to call API functions,
-<code class="docutils literal notranslate"><span class="pre">emscripten_sync_run_in_main_runtime_thread()</span></code>,
-<code class="docutils literal notranslate"><span class="pre">emscripten_async_run_in_main_runtime_thread()</span></code>,
-<code class="docutils literal notranslate"><span class="pre">emscripten_dispatch_to_thread()</span></code>, etc. from <code class="docutils literal notranslate"><span class="pre">emscripten/threading.h</span></code> to
-perform proxied calls.</p>
+<p>This enables user code to use the <a class="reference internal" href="proxying.h.html#proxying-h"><span class="std std-ref">proxying.h</span></a> API (<code class="docutils literal notranslate"><span class="pre">em_proxying_queue</span></code>,
+<code class="docutils literal notranslate"><span class="pre">emscripten_proxy_async()</span></code>, <code class="docutils literal notranslate"><span class="pre">emscripten_proxy_sync()</span></code>) as well as API
+functions such as <code class="docutils literal notranslate"><span class="pre">emscripten_sync_run_in_main_runtime_thread()</span></code>,
+<code class="docutils literal notranslate"><span class="pre">emscripten_async_run_in_main_runtime_thread()</span></code>, and
+<code class="docutils literal notranslate"><span class="pre">emscripten_dispatch_to_thread()</span></code> from <code class="docutils literal notranslate"><span class="pre">emscripten/threading.h</span></code> to perform
+proxied calls.</p>
 <p>Wasm Workers do not provide this functionality. If needed, such messaging should
 be implemented manually by users via regular multithreaded synchronized
 programming techniques (mutexes, futexes, semaphores, etc.)</p>
@@ -517,10 +522,10 @@ programming techniques (mutexes, futexes, semaphores, etc.)</p>
 <p>Another portability aiding emulation feature that Pthreads provide is that the
 time values returned by <code class="docutils literal notranslate"><span class="pre">emscripten_get_now()</span></code> are synchronized to a common
 time base across all threads.</p>
-<p>Wasm Workers omit this concept, and it is recommended to use the function
-<code class="docutils literal notranslate"><span class="pre">emscripten_performance_now()</span></code> for high performance timing in a Wasm Worker,
-and avoid comparing resulting values across Workers, or manually synchronize
-them.</p>
+<p>Wasm Workers omit this synchronization (both <code class="docutils literal notranslate"><span class="pre">emscripten_get_now()</span></code> and
+<code class="docutils literal notranslate"><span class="pre">emscripten_performance_now()</span></code> return the calling thread’s
+<code class="docutils literal notranslate"><span class="pre">performance.now()</span></code>), so avoid comparing resulting timestamps across Workers
+without manually synchronizing them.</p>
 </section>
 <section id="input-events-api-backproxies-only-to-pthreads">
 <h3>Input events API backproxies only to pthreads<a class="headerlink" href="#input-events-api-backproxies-only-to-pthreads" title="Link to this heading">#</a></h3>
@@ -581,22 +586,21 @@ Workers, refer to the following table.</p>
 </thead>
 <tbody>
 <tr class="row-even"><td><p>Thread termination</p></td>
-<td><p>Thread calls <code class="docutils literal notranslate"><span class="pre">pthread_exit(status)</span></code> or main thread calls
-<code class="docutils literal notranslate"><span class="pre">pthread_kill(code)</span></code></p></td>
+<td><p>Thread returns from entry function, calls <code class="docutils literal notranslate"><span class="pre">pthread_exit(status)</span></code>, or
+another thread calls <code class="docutils literal notranslate"><span class="pre">pthread_cancel()</span></code> / <code class="docutils literal notranslate"><span class="pre">pthread_kill()</span></code></p></td>
 <td><p>Worker cannot terminate itself, parent thread terminates by calling
 <code class="docutils literal notranslate"><span class="pre">emscripten_terminate_wasm_worker(worker)</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p>Thread stack</p></td>
 <td><p>Specify in <code class="docutils literal notranslate"><span class="pre">pthread_attr_t</span></code> structure.</p></td>
-<td><p>Manage thread stack area explicitly with
-<code class="docutils literal notranslate"><span class="pre">emscripten_create_wasm_worker_*_tls()</span></code> functions, or automatically
-allocate stack+TLS area with <code class="docutils literal notranslate"><span class="pre">emscripten_malloc_wasm_worker()</span></code> API.</p></td>
+<td><p>Manage thread stack + TLS area explicitly with
+<code class="docutils literal notranslate"><span class="pre">emscripten_create_wasm_worker()</span></code>, or automatically allocate stack+TLS
+area with <code class="docutils literal notranslate"><span class="pre">emscripten_malloc_wasm_worker()</span></code> API.</p></td>
 </tr>
 <tr class="row-even"><td><p>Thread Local Storage (TLS)</p></td>
 <td><p>Supported transparently.</p></td>
-<td><p>Supported either explicitly with
-<code class="docutils literal notranslate"><span class="pre">emscripten_create_wasm_worker_*_tls()</span></code> functions, or automatically
-via <code class="docutils literal notranslate"><span class="pre">emscripten_malloc_wasm_worker()</span></code> API.</p></td>
+<td><p>Supported either explicitly with <code class="docutils literal notranslate"><span class="pre">emscripten_create_wasm_worker()</span></code>,
+or automatically via <code class="docutils literal notranslate"><span class="pre">emscripten_malloc_wasm_worker()</span></code> API.</p></td>
 </tr>
 <tr class="row-odd"><td><p>Thread ID</p></td>
 <td><p>Creating a pthread obtains its ID. Call <code class="docutils literal notranslate"><span class="pre">pthread_self()</span></code> to acquire ID
@@ -606,28 +610,35 @@ of calling thread.</p></td>
 hybrid mode, <code class="docutils literal notranslate"><span class="pre">pthread_self()</span></code> also works.</p></td>
 </tr>
 <tr class="row-even"><td><p>High resolution timer</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">emscripten_get_now()</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">emscripten_performance_now()</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">emscripten_get_now()</span></code> (synchronized across threads) and
+<code class="docutils literal notranslate"><span class="pre">emscripten_performance_now()</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">emscripten_performance_now()</span></code> and <code class="docutils literal notranslate"><span class="pre">emscripten_get_now()</span></code> (both
+per-thread)</p></td>
 </tr>
 <tr class="row-odd"><td><p>Synchronous blocking on main thread</p></td>
-<td><p>Synchronization primitives internally fall back to busy spin loops.</p></td>
-<td><p>Explicit spin vs sleep synchronization primitives.</p></td>
+<td><p>Blocking primitives and <code class="docutils literal notranslate"><span class="pre">emscripten_futex_wait()</span></code> internally fall back
+to busy spin loops (unless <code class="docutils literal notranslate"><span class="pre">-sALLOW_BLOCKING_ON_MAIN_THREAD=0</span></code>
+errors).</p></td>
+<td><p>Explicit spin vs sleep vs async/try synchronization primitives
+(<code class="docutils literal notranslate"><span class="pre">emscripten_futex_wait()</span></code> still busy-spins on the main thread).</p></td>
 </tr>
 <tr class="row-even"><td><p>Futex API</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">emscripten_futex_wait</span></code>, <code class="docutils literal notranslate"><span class="pre">emscripten_futex_wake</span></code> in
-<code class="docutils literal notranslate"><span class="pre">emscripten/threading.h</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">emscripten_atomic_wait_u32</span></code>, <code class="docutils literal notranslate"><span class="pre">emscripten_atomic_wait_u64</span></code>,
-<code class="docutils literal notranslate"><span class="pre">emscripten_atomic_notify</span></code> in <code class="docutils literal notranslate"><span class="pre">emscripten/atomic.h</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">emscripten_futex_wait()</span></code>, <code class="docutils literal notranslate"><span class="pre">emscripten_futex_wake()</span></code> in
+<code class="docutils literal notranslate"><span class="pre">emscripten/threading_primitives.h</span></code>, and
+<code class="docutils literal notranslate"><span class="pre">emscripten_atomic_wait_u32()</span></code>, <code class="docutils literal notranslate"><span class="pre">emscripten_atomic_wait_u64()</span></code>,
+<code class="docutils literal notranslate"><span class="pre">emscripten_atomic_notify()</span></code> in <code class="docutils literal notranslate"><span class="pre">emscripten/atomic.h</span></code></p></td>
+<td><p>Same as Pthreads</p></td>
 </tr>
 <tr class="row-odd"><td><p>Asynchronous futex wait</p></td>
-<td><p>N/A</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">emscripten_atomic_wait_async()</span></code>, <code class="docutils literal notranslate"><span class="pre">emscripten_*_async_acquire()</span></code>.
-However these are a difficult footgun, read
-<a class="reference external" href="https://github.com/WebAssembly/threads/issues/176">WebAssembly/threads issue #176</a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">emscripten_atomic_wait_async()</span></code>, <code class="docutils literal notranslate"><span class="pre">emscripten_condvar_wait_async()</span></code>,
+<code class="docutils literal notranslate"><span class="pre">emscripten_lock_async_acquire()</span></code>,
+<code class="docutils literal notranslate"><span class="pre">emscripten_semaphore_async_acquire()</span></code>. However these are a difficult
+footgun, read <a class="reference external" href="https://github.com/WebAssembly/threads/issues/176">WebAssembly/threads issue #176</a></p></td>
+<td><p>Same as Pthreads.</p></td>
 </tr>
 <tr class="row-even"><td><p>C/C++ Function Proxying</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">emscripten/threading.h</span></code> API for proxying function calls to other
-threads.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">emscripten/proxying.h</span></code> and <code class="docutils literal notranslate"><span class="pre">emscripten/threading.h</span></code> APIs for
+proxying function calls to other threads.</p></td>
 <td><p>Use <code class="docutils literal notranslate"><span class="pre">emscripten_wasm_worker_post_function_*()</span></code> API to message functions
 to other threads. These messages follow event queue semantics rather
 than proxy queue semantics.</p></td>
@@ -652,7 +663,7 @@ are active</p></td>
 <td><p>Same as Pthreads.</p></td>
 </tr>
 <tr class="row-odd"><td><p>Nonrecursive mutex</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">pthread_mutex_*</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pthread_mutex_*</span></code> and <code class="docutils literal notranslate"><span class="pre">emscripten_lock_*</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">emscripten_lock_*</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p>Recursive mutex</p></td>
@@ -660,11 +671,12 @@ are active</p></td>
 <td><p>Supported in hybrid mode</p></td>
 </tr>
 <tr class="row-odd"><td><p>Semaphores</p></td>
-<td><p>N/A</p></td>
+<td><p>POSIX <code class="docutils literal notranslate"><span class="pre">&lt;semaphore.h&gt;</span></code> (<code class="docutils literal notranslate"><span class="pre">sem_init()</span></code>, <code class="docutils literal notranslate"><span class="pre">sem_wait()</span></code>,
+<code class="docutils literal notranslate"><span class="pre">sem_post()</span></code>, etc.) and <code class="docutils literal notranslate"><span class="pre">emscripten_semaphore_*</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">emscripten_semaphore_*</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p>Condition Variables</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">pthread_cond_*</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pthread_cond_*</span></code> and <code class="docutils literal notranslate"><span class="pre">emscripten_condvar_*</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">emscripten_condvar_*</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p>Read-Write locks</p></td>
@@ -672,7 +684,7 @@ are active</p></td>
 <td><p>Supported in hybrid mode</p></td>
 </tr>
 <tr class="row-even"><td><p>Spinlocks</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">pthread_spin_*</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pthread_spin_*</span></code> and <code class="docutils literal notranslate"><span class="pre">emscripten_lock_busyspin*</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">emscripten_lock_busyspin*</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p>WebGL Offscreen Framebuffer</p></td>
