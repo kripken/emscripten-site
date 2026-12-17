@@ -725,9 +725,11 @@ property bindings. For example:</p>
 <p>Embind supports three return value policies that behave differently depending
 on the return type of the function. The policies work as follows:</p>
 <ul class="simple">
-<li><p><em>default (no argument)</em> - For return by value and reference a new object will be allocated using the
-object’s copy constructor. JS then owns the object and is responsible for deleting it. Returning a
-pointer is not allowed by default (use an explicit policy below).</p></li>
+<li><p><em>default (no argument)</em> - For return by value a new object will be allocated using the object’s move
+constructor (or its copy constructor if it has no move constructor). For return by reference a new
+object will be allocated using the object’s copy constructor. JS then owns the object and is
+responsible for deleting it. Returning a pointer is not allowed by default (use an explicit policy
+below).</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">return_value_policy::take_ownership</span></code> - Ownership is transferred to JS.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">return_value_policy::reference</span></code> - Reference an existing object but do not take
 ownership. Care must be taken to not delete the object while it is still in use in JS.</p></li>
@@ -745,8 +747,8 @@ ownership. Care must be taken to not delete the object while it is still in use 
 <tr class="row-even"><td colspan="3"><p><strong>default</strong></p></td>
 </tr>
 <tr class="row-odd"><td><p>Value (<code class="docutils literal notranslate"><span class="pre">T</span></code>)</p></td>
-<td><p>copy</p></td>
-<td><p>JS must delete the copied object.</p></td>
+<td><p>move</p></td>
+<td><p>JS must delete the moved object.</p></td>
 </tr>
 <tr class="row-even"><td><p>Reference (<code class="docutils literal notranslate"><span class="pre">T&amp;</span></code>)</p></td>
 <td><p>copy</p></td>
