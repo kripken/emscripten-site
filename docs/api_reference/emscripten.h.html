@@ -2282,6 +2282,25 @@ arbitrary <code class="docutils literal notranslate"><span class="pre">userData<
 </dl>
 </dd></dl>
 
+<dl class="c function">
+<dt class="sig sig-object c" id="c.emscripten_dns_lookup">
+<span class="n"><span class="pre">intptr_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">emscripten_dns_lookup</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">char</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">name</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">char</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">service</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">addrinfo</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">hints</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.emscripten_dns_lookup" title="Link to this definition">#</a><br /></dt>
+<dt class="sig sig-object c" id="c.emscripten_dns_lookup_promise">
+<span class="n"><span class="pre">em_promise_t</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">emscripten_dns_lookup_promise</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">char</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">name</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="kt"><span class="pre">char</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">service</span></span>, <span class="k"><span class="pre">const</span></span><span class="w"> </span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">addrinfo</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n"><span class="pre">hints</span></span><span class="sig-paren">)</span><a class="headerlink" href="#c.emscripten_dns_lookup_promise" title="Link to this definition">#</a><br /></dt>
+<dd><p>Perform a DNS lookup in two variants. Each
+resolves to the non-NULL head of a newly allocated <code class="docutils literal notranslate"><span class="pre">addrinfo</span></code> list (free
+it with <code class="docutils literal notranslate"><span class="pre">freeaddrinfo()</span></code>), or an <code class="docutils literal notranslate"><span class="pre">EAI_*</span></code> error code in <code class="docutils literal notranslate"><span class="pre">[-4095,</span> <span class="pre">-1]</span></code>
+(test <code class="docutils literal notranslate"><span class="pre">(uintptr_t)r</span> <span class="pre">&gt;</span> <span class="pre">(uintptr_t)-4096</span></code>, not <code class="docutils literal notranslate"><span class="pre">r</span> <span class="pre">&lt;</span> <span class="pre">0</span></code>, so wasm32 pointers
+above 2 GiB are not misread as errors). <code class="docutils literal notranslate"><span class="pre">EAI_SYSTEM</span></code> is never returned.</p>
+<p><code class="docutils literal notranslate"><span class="pre">emscripten_dns_lookup()</span></code> is synchronous and is what <code class="docutils literal notranslate"><span class="pre">getaddrinfo()</span></code>
+calls: where the stack cannot wait for a real lookup (the main thread of a
+build without <code class="docutils literal notranslate"><span class="pre">ASYNCIFY</span></code>/JSPI under <code class="docutils literal notranslate"><span class="pre">-sNODERAWSOCKETS</span></code>) it returns
+<code class="docutils literal notranslate"><span class="pre">EAI_AGAIN</span></code>. <code class="docutils literal notranslate"><span class="pre">emscripten_dns_lookup_promise()</span></code> returns an
+<code class="docutils literal notranslate"><span class="pre">em_promise_t</span></code> (see <code class="docutils literal notranslate"><span class="pre">&lt;emscripten/promise.h&gt;</span></code>) that always fulfills with
+the result (never rejects).</p>
+<p>Without <code class="docutils literal notranslate"><span class="pre">-sNODERAWSOCKETS</span></code> every lookup completes synchronously.</p>
+</dd></dl>
+
 </section>
 </section>
 <section id="unaligned-types">
