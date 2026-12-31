@@ -409,7 +409,10 @@ will almost always be used in the final binary:</p>
 <p>WebAssembly code is prepared somewhat differently than asm.js. asm.js can be bundled inside the main JS file, while as mentioned earlier WebAssembly is a binary file on the side, so you will have more than one file to distribute.</p>
 <p>Another noticeable effect is that WebAssembly is compiled asynchronously by default, which means you must wait for compilation to complete before calling compiled code (by waiting for <code class="docutils literal notranslate"><span class="pre">main()</span></code>, or the <code class="docutils literal notranslate"><span class="pre">onRuntimeInitialized</span></code> callback, etc., which you also need to do when you have anything else that makes startup async, like a <code class="docutils literal notranslate"><span class="pre">.mem</span></code> file for asm.js, or preloaded file data, etc.). You can turn off async compilation by setting <code class="docutils literal notranslate"><span class="pre">WASM_ASYNC_COMPILATION=0</span></code>, but that may not work in Chrome due to current limitations there.</p>
 <ul class="simple">
-<li><p>Note that even with async compilation turned off, fetching the WebAssembly binary may need to be an asynchronous operation (since the Web does not allow synchronous binary downloads on the main thread). If you can fetch the binary yourself, you can set <code class="docutils literal notranslate"><span class="pre">Module['wasmBinary']</span></code> and it will be used from there, and then (with async compilation off) compilation should be synchronous.</p></li>
+<li><p>Even with async compilation turned off, fetching the WebAssembly binary may
+still be asynchronous because the browser’s main thread cannot download it
+synchronously. If you fetch the binary yourself, pass the bytes through
+<a class="reference internal" href="../api_reference/module.html#Module.wasmBinary" title="Module.wasmBinary"><code class="xref js js-attr docutils literal notranslate"><span class="pre">Module.wasmBinary</span></code></a> at startup.</p></li>
 </ul>
 </section>
 <section id="web-server-setup">
